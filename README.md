@@ -20,3 +20,40 @@ An online expense tracker and ledger built and deployed using Cloudflare workers
 - Cloudflare workers: serverless API
 - Cloudflare D1: relational cloud database
 - GitHub Actions: automated testing & deployment
+
+## Run & Deploy
+
+Requirements:
+- node: version 22+
+- npm: version 12+
+- git
+
+Clone the repository:
+```bash
+git clone https://github.com/rajsekharde/cloud-ledger
+cd cloud-ledger
+```
+
+Apply the schema to SQLite database:
+```bash
+# Local
+npx wrangler d1 execute cloud-ledger-db --local --file=./schema.sql
+
+# Remote
+npx wrangler d1 execute cloud-ledger-db --remote --file=./schema.sql
+```
+
+Run the worker server locally:
+```bash
+npx wrangler dev
+```
+
+Test the app on:
+```bash
+http://localhost:8787
+```
+
+Deploy the worker:
+```bash
+npx wrangler deploy
+```

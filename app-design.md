@@ -28,7 +28,7 @@ users
 - id
 - name
 - email
-- password
+- password_hash
 - upi_id
 - created_at
 
