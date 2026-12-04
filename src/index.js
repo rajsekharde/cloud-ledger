@@ -10,7 +10,7 @@
 
 import { jsonResponse } from "./handlers/utils";
 import { runningStatus } from "./handlers/app";
-import { createUser } from "./handlers/user";
+import { createUser, getUsers } from "./handlers/user";
 
 export default {
 	async fetch(request, env, ctx) {
@@ -29,6 +29,13 @@ export default {
 				} else {
 					return jsonResponse({error: "Method not allowed"}, 405)
 				}
+			
+			case '/users':
+				if (request.method === 'GET') {
+					return getUsers(env)
+				} else {
+					return jsonResponse({ error: "Method not allowed" }, 405)
+					}
 			
 			default:
 				return jsonResponse({ error: "Not found" }, 404)

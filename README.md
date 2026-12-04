@@ -2,6 +2,11 @@
 
 An online expense tracker and ledger built and deployed using Cloudflare workers and GitHub actions
 
+Live deployment:
+```bash
+https://cloud-ledger.rajsekharde.com
+```
+
 ## Features
 
 - personal expense tracking
@@ -37,15 +42,15 @@ cd cloud-ledger
 Apply the schema to SQLite database:
 ```bash
 # Local
-npx wrangler d1 execute cloud-ledger-db --local --file=./schema.sql
+make db-schema-local
 
 # Remote
-npx wrangler d1 execute cloud-ledger-db --remote --file=./schema.sql
+make db-schema-remote
 ```
 
 Run the worker server locally:
 ```bash
-npx wrangler dev
+make dev
 ```
 
 Test the app on:
@@ -55,5 +60,5 @@ http://localhost:8787
 
 Deploy the worker:
 ```bash
-npx wrangler deploy
+make deploy
 ```

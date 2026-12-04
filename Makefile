@@ -15,7 +15,4 @@ db-schema-remote:
 	npx wrangler d1 execute $(DB_NAME) --remote --file=./schema.sql
 
 db-clear-local:
-	npx wrangler d1 execute $(DB_NAME) --remote --command="DELETE FROM ledger_items; DELETE FROM ledgers; DELETE FROM expense_list_items; DELETE FROM expense_lists; DELETE FROM users; DELETE FROM sqlite_sequence;"
-
-db-get-users:
-	npx wrangler d1 execute cloud-ledger-db --local --command="SELECT * FROM users;"
+	npx wrangler d1 execute $(DB_NAME) --local --command="DELETE FROM ledger_items; DELETE FROM ledgers; DELETE FROM expense_list_items; DELETE FROM expense_lists; DELETE FROM users; DELETE FROM sqlite_sequence;"

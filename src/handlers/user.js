@@ -56,3 +56,22 @@ export async function createUser(request, env) {
         return jsonResponse({ error: "Internal server error" }, 500);
     }
 }
+
+// Get details of all users
+export async function getUsers(env) {
+    try {
+        const { results } = await env.DB
+            .prepare("SELECT id, name, email, upi_id, created_at FROM users ORDER BY id ASC")
+            .all();
+
+        return jsonResponse({ users: results ?? [] }, 200);
+    } catch (err) {
+        const message = err?.message || "";
+        const causeMessage = err?.cause?.message || "";
+        const combined = `${message} ${causeMessage}`;
+
+        console.error("D1 get users failed:", combined);
+
+        return jsonResponse({ error: "Internal server error" }, 500);
+    }
+}
