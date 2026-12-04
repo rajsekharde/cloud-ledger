@@ -8,12 +8,17 @@
  * Learn more at https://developers.cloudflare.com/workers/
  */
 
+import { jsonResponse } from "./handlers/utils";
+import { runningStatus } from "./handlers/app";
+
 export default {
 	async fetch(request, env, ctx) {
 		const url = new URL(request.url);
 		switch (url.pathname) {
 			case '/message':
 				return new Response('Hello, World!');
+			case '/health':
+				return runningStatus()
 			case '/random':
 				return new Response(crypto.randomUUID());
 			default:
