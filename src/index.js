@@ -10,19 +10,28 @@
 
 import { jsonResponse } from "./handlers/utils";
 import { runningStatus } from "./handlers/app";
+import { createUser } from "./handlers/user";
 
 export default {
 	async fetch(request, env, ctx) {
 		const url = new URL(request.url);
 		switch (url.pathname) {
 			case '/message':
-				return new Response('Hello, World!');
+				return jsonResponse({message: "Hello"}, 200);
 			case '/health':
 				return runningStatus()
 			case '/random':
-				return new Response(crypto.randomUUID());
+				return jsonResponse({ random_uuid: crypto.randomUUID() }, 200)
+			
+			case '/users/register':
+				if(request.method === 'POST') {
+					return createUser(request, env)
+				} else {
+					return jsonResponse({error: "Method not allowed"}, 405)
+				}
+			
 			default:
-				return new Response('Not Found', { status: 404 });
+				return jsonResponse({ error: "Not found" }, 404)
 		}
 	},
 };
