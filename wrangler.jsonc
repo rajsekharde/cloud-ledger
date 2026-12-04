@@ -24,6 +24,12 @@
 			"database_name": "cloud-ledger-db",
 			"database_id": "eb9b3d2a-b6c9-4041-ad0f-aa7e29da9e56"
 		}
+	],
+	"routes": [
+		{
+			"pattern": "cloud-ledger.rajsekharde.com",
+			"custom_domain": true
+		}
 	]
 	/**
 	 * Smart Placement

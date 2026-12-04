@@ -1,4 +1,4 @@
-import { jsonResponse } from "./utils";
+import { jsonResponse, hashPassword } from "./utils";
 
 export async function createUser(request, env) {
     let body;
@@ -21,7 +21,7 @@ export async function createUser(request, env) {
         return jsonResponse({ error: "Field 'upi_id' is required" }, 400);
     }
 
-    let password_hash = "testHash";
+    const password_hash = await hashPassword(body.password);
 
     try {
         const inserted = await env.DB
