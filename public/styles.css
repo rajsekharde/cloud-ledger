@@ -82,6 +82,7 @@ body {
 
 .auth-card>p {
     margin: 0 0 18px;
+    font-weight: 800;
 }
 
 .tabs {

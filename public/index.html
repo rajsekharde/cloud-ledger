@@ -20,8 +20,7 @@
 	<!-- Login / Registration screen -->
 	<section id="authView" class="auth-wrap">
 		<div class="auth-card">
-			<h1>Expenses</h1>
-			<p class="muted">Sign in or create an account to manage your expense lists.</p>
+			<p class="muted">Sign in or create an account to manage your expense lists and ledgers.</p>
 
 			<div class="tabs" role="tablist">
 				<button type="button" id="tabRegister" role="tab" aria-selected="false">Register</button>
@@ -86,7 +85,7 @@
 			<section id="expenseListsView" class="dashboard-view">
 				<form id="newListForm" class="create-bar">
 					<input name="title" placeholder="New expense list title" required />
-					<button type="submit">Create List</button>
+					<button id="createListBtn" type="submit">Create List</button>
 				</form>
 
 				<div id="expenseListsGrid" class="card-grid"></div>
@@ -176,7 +175,7 @@
 		</main>
 	</div>
 
-	<script type="module" src="script.js"></script>
+	<script type="module" src="js/script.js"></script>
 </body>
 
 </html>

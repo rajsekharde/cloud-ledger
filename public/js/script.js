@@ -1,34 +1,26 @@
+import "./expense-list.js";
+import { state, displayExpenseLists } from "./shared.js";
+
 const authStatus = document.getElementById("status");
 const signOutBtn = document.getElementById("signOutBtn");
 const expenseListsGrid = document.getElementById("expenseListsGrid");
 const workspace = document.getElementById("workspace");
 const ledgersGrid = document.getElementById("ledgersGrid");
 const ledgerWorkspace = document.getElementById("ledgerWorkspace");
+const tabRegister = document.getElementById("tabRegister");
+const tabLogin = document.getElementById("tabLogin");
+const registerForm = document.getElementById("registerForm");
+const loginForm = document.getElementById("loginForm");
+const authView = document.getElementById("authView");
+const appView = document.getElementById("appView");
 
-
-// start up operations
-
-// toggle signup and register forms
-tabRegister.addEventListener("click", () => {
-    setAuthTab("register")
-})
-tabLogin.addEventListener("click", () => {
-    setAuthTab("login")
-})
-// sign out button function
+tabRegister?.addEventListener("click", () => setAuthTab("register"));
+tabLogin?.addEventListener("click", () => setAuthTab("login"));
 signOutBtn?.addEventListener("click", logout);
 
-// verify stored jwt and login
+// verify stored jwt and login on start up
 restoreSessionOnLoad();
 
-
-// global state of the app
-const state = {
-    pendingLoginUser: null,
-    loggedInUser: null,
-    expenseLists: [],
-    activeExpenseListId: ""
-}
 
 // helper functions
 function setAuthTab(mode) {
@@ -76,27 +68,6 @@ function showMainPage() {
     const badge = document.getElementById("currentUserBadge");
     if (badge) {
         badge.textContent = user.name || user.email;
-    }
-}
-
-// display expense lists for a user
-function displayExpenseLists() {
-    const grid = document.getElementById("expenseListsGrid");
-    const expenseLists = state.expenseLists;
-
-    // Clear existing cards first if re-rendering
-    grid.replaceChildren();
-
-    for (const item of expenseLists) {
-        const card = document.createElement("div");
-        card.className = "summary-card";
-        card.dataset.id = String(item.id);
-
-        const titleEl = document.createElement("h3");
-        titleEl.textContent = item.title;
-
-        card.append(titleEl);
-        grid.appendChild(card);
     }
 }
 
