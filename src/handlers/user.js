@@ -114,7 +114,7 @@ export async function userLogin(request, env) {
     try {
         body = await request.json();
     } catch (err) {
-        return jsonResponse({ error: "Invalid JSON payload"}, 400);
+        return jsonResponse({ error: "Invalid JSON payload" }, 400);
     }
 
     if (!body || typeof body.email !== "string" || !body.email.trim()) {
@@ -147,12 +147,12 @@ export async function userLogin(request, env) {
     }
 
     let passwordMatch = verifyPassword(body.password, dbUser.password_hash);
-    if(!passwordMatch) {
-        return jsonResponse({error: "Incorrect credentials"}, 401);
+    if (!passwordMatch) {
+        return jsonResponse({ error: "Incorrect credentials" }, 401);
     }
 
-    if(!env.JWT_SECRET) {
-        return jsonResponse({error: "JWT secret key not found"})
+    if (!env.JWT_SECRET) {
+        return jsonResponse({ error: "JWT secret key not found" })
     }
     const secret = new TextEncoder().encode(env.JWT_SECRET);
 
@@ -161,9 +161,19 @@ export async function userLogin(request, env) {
         .setIssuedAt()
         .setExpirationTime("7d")
         .sign(secret);
-    if(!token) {
-        return jsonResponse({error: "Failed to generate JWT"}, 500);
+    if (!token) {
+        return jsonResponse({ error: "Failed to generate JWT" }, 500);
     }
 
-    return jsonResponse({status: "user_verified", access_token: token}, 200);
+    return jsonResponse({
+        status: "user_verified",
+        user: {
+            id: dbUser.id,
+            name: dbUser.name,
+            email: dbUser.email,
+            upi_id: dbUser.upi_id,
+            created_at: dbUser.created_at
+        },
+        access_token: token
+    }, 200);
 }

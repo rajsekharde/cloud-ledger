@@ -40,6 +40,7 @@ syncSectionView(sectionSelect?.value || "expense-lists");
 const state = {
     user: null,        // { user_id, name, email, upi_id, created_at } when signed in
     lists: [],         // array of expense lists for the current user
+    ledgers: [], // array of ledgers for current user
     activeListId: "",  // ID of whichever list is currently selected in the sidebar
 };
 
@@ -94,7 +95,7 @@ registerForm.addEventListener("submit", async (e) => {
 });
 
 
-// User login (temporary GET /users/:id flow before JWT auth)
+// User login
 loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     clearStatus();
@@ -102,38 +103,49 @@ loginForm.addEventListener("submit", async (e) => {
     const form = e.currentTarget || loginForm;
     const fd = new FormData(form);
     const email = fd.get("email").toString().trim();
-    const password = fd.get("password").toString(); // kept for when real login/JWT is added
+    const password = fd.get("password").toString();
 
     try {
-        let userId = localStorage.getItem("pendingUserId");
-
-        // Fallback if userId wasn't stored in localStorage: look up by email via GET /users
-        if (!userId) {
-            userId = 1;
-        }
-
-        const response = await fetch(`/users/${encodeURIComponent(userId)}`, {
-            method: "GET",
+        const response = await fetch("/users/login", {
+            method: "POST",
             headers: {
-                "Content-Type": "application/json",
-                // Add 'Authorization': 'Bearer ...' here once JWT is ready
+                "Content-Type": "application/json"
             },
+            body: JSON.stringify({ email, password })
         });
 
-        const user = await response.json();
+        const resJson = await response.json();
 
         if (!response.ok) {
-            const errMsg = `HTTP Status: ${response.status}, Error: ${user?.error || "Failed to fetch user"}`
+            const errMsg = `HTTP Status: ${response.status}, Error: ${resJson?.error || "User sign-in failed"}`
             showError(errMsg)
             throw new Error(errMsg);
         }
 
         localStorage.removeItem("pendingUserId");
         form.reset();
-        showMainPage(user);
+        showMainPage(resJson.user);
 
-        // Next step: load this user's expense lists
-        // await loadLists(user.user_id);
+        // load expense lists for a user
+        try {
+            const url = new URL("/expense-lists", window.location.origin);
+            url.searchParams.set("user_id", resJson.user.id);
+
+            const response = await fetch(url.toString(), {
+                method: "GET",
+            });
+
+            const resBody = await response.json();
+            if(!resBody) {
+                console.error("Invalid response body for fetch expense lists");
+            }
+
+            state.lists = resBody.expense_lists;
+            console.log(state);
+        } catch(error) {
+            console.error("Failed to fetch expense lists:", error);
+            showError(error.message || String(error));
+        }
     } catch (error) {
         console.error("Failed to sign in:", error);
         showError(error.message || String(error));
