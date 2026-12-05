@@ -1,11 +1,8 @@
 # CloudLedger
 
-An online expense tracker and ledger built and deployed using Cloudflare workers and GitHub actions
+An online expense tracker and ledger built and deployed using Cloudflare workers, Cloudflare D1 database and GitHub actions
 
-Live deployment:
-```bash
-https://cloud-ledger.rajsekharde.com
-```
+Live deployment: https://cloud-ledger.rajsekharde.com
 
 ## Features
 
@@ -62,3 +59,12 @@ Deploy the worker:
 ```bash
 make deploy
 ```
+
+## REST API Endpoints
+
+user:
+- register: POST /users/register {name, email, password}
+- get all users: GET /users
+
+expenses:
+- create expense list: POST /expense-lists {user_id, title}

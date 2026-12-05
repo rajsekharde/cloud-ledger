@@ -11,32 +11,40 @@
 import { jsonResponse } from "./handlers/utils";
 import { runningStatus } from "./handlers/app";
 import { createUser, getUsers } from "./handlers/user";
+import { createExpenseList } from "./handlers/expense";
 
 export default {
 	async fetch(request, env, ctx) {
 		const url = new URL(request.url);
 		switch (url.pathname) {
 			case '/message':
-				return jsonResponse({message: "Hello"}, 200);
+				return jsonResponse({ message: "Hello" }, 200);
 			case '/health':
 				return runningStatus()
 			case '/random':
 				return jsonResponse({ random_uuid: crypto.randomUUID() }, 200)
-			
+
 			case '/users/register':
-				if(request.method === 'POST') {
+				if (request.method === 'POST') {
 					return createUser(request, env)
 				} else {
-					return jsonResponse({error: "Method not allowed"}, 405)
+					return jsonResponse({ error: "Method not allowed" }, 405)
 				}
-			
+
 			case '/users':
 				if (request.method === 'GET') {
 					return getUsers(env)
 				} else {
 					return jsonResponse({ error: "Method not allowed" }, 405)
-					}
+				}
 			
+			case '/expense-lists':
+				if (request.method === 'POST') {
+					return createExpenseList(request, env)
+				} else {
+					return jsonResponse({ error: "Method not allowed" }, 405)
+				}
+
 			default:
 				return jsonResponse({ error: "Not found" }, 404)
 		}
