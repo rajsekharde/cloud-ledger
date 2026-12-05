@@ -70,6 +70,9 @@ user:
     - response body: {users: [{id, name, email, upi_id, created_at}]}
 - get user by id: GET /users/:id
     - response body: {user_id, name, email, upi_id, created_at}
+- user log in: POST /users/login
+    - request body: {email, password}
+    - response body: {status, access_token}
 
 expenses:
 - create an expense list: POST /expense-lists

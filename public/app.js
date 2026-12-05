@@ -43,6 +43,7 @@ const state = {
     activeListId: "",  // ID of whichever list is currently selected in the sidebar
 };
 
+
 // User registration
 registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -91,6 +92,7 @@ registerForm.addEventListener("submit", async (e) => {
         showError(error.message || String(error));
     }
 });
+
 
 // User login (temporary GET /users/:id flow before JWT auth)
 loginForm.addEventListener("submit", async (e) => {

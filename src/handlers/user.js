@@ -1,4 +1,5 @@
-import { jsonResponse, hashPassword } from "./utils";
+import { jsonResponse, hashPassword, verifyPassword } from "./utils";
+import { SignJWT } from "jose";
 
 // Create a user
 export async function createUser(request, env) {
@@ -105,4 +106,64 @@ export async function getUserById(env, userId) {
 
         return jsonResponse({ error: "Internal server error" }, 500);
     }
+}
+
+// User login
+export async function userLogin(request, env) {
+    let body;
+    try {
+        body = await request.json();
+    } catch (err) {
+        return jsonResponse({ error: "Invalid JSON payload"}, 400);
+    }
+
+    if (!body || typeof body.email !== "string" || !body.email.trim()) {
+        return jsonResponse({ error: "Field 'email' is required" }, 400);
+    }
+    if (typeof body.password !== "string" || !body.password.trim()) {
+        return jsonResponse({ error: "Field 'password' is required" }, 400);
+    }
+
+    let dbUser;
+
+    try {
+        const userRow = await env.DB
+            .prepare("SELECT id, name, email, password_hash, upi_id, created_at FROM users WHERE email = ?1")
+            .bind(body.email.trim().toLowerCase())
+            .first();
+
+        if (!userRow) {
+            return jsonResponse({ error: "Incorrect credentials" }, 401);
+        }
+
+        dbUser = userRow
+    } catch (err) {
+        const message = err?.message || "";
+        const causeMessage = err?.cause?.message || "";
+        const combined = `${message} ${causeMessage}`;
+
+        console.error("D1 get user failed:", combined);
+        return jsonResponse({ error: "Internal server error" }, 500);
+    }
+
+    let passwordMatch = verifyPassword(body.password, dbUser.password_hash);
+    if(!passwordMatch) {
+        return jsonResponse({error: "Incorrect credentials"}, 401);
+    }
+
+    if(!env.JWT_SECRET) {
+        return jsonResponse({error: "JWT secret key not found"})
+    }
+    const secret = new TextEncoder().encode(env.JWT_SECRET);
+
+    const token = await new SignJWT({ sub: String(dbUser.id) })
+        .setProtectedHeader({ alg: "HS256" })
+        .setIssuedAt()
+        .setExpirationTime("7d")
+        .sign(secret);
+    if(!token) {
+        return jsonResponse({error: "Failed to generate JWT"}, 500);
+    }
+
+    return jsonResponse({status: "user_verified", access_token: token}, 200);
 }
