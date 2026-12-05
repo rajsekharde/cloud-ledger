@@ -1,3 +1,11 @@
+const authStatus = document.getElementById("status");
+const signOutBtn = document.getElementById("signOutBtn");
+const expenseListsGrid = document.getElementById("expenseListsGrid");
+const workspace = document.getElementById("workspace");
+const ledgersGrid = document.getElementById("ledgersGrid");
+const ledgerWorkspace = document.getElementById("ledgerWorkspace");
+
+
 // start up operations
 
 // toggle signup and register forms
@@ -7,7 +15,10 @@ tabRegister.addEventListener("click", () => {
 tabLogin.addEventListener("click", () => {
     setAuthTab("login")
 })
+// sign out button function
+signOutBtn?.addEventListener("click", logout);
 
+// verify stored jwt and login
 restoreSessionOnLoad();
 
 
@@ -18,9 +29,6 @@ const state = {
     expenseLists: [],
     activeExpenseListId: ""
 }
-
-const authStatus = document.getElementById("status");
-
 
 // helper functions
 function setAuthTab(mode) {
@@ -136,7 +144,7 @@ registerForm.addEventListener("submit", async (e) => {
         
         loginForm.elements.email.value = email;
         
-        authStatus.textContent = `Registration confirmed${userId ? ` (ID: ${userId})` : ""}. Please sign in to continue.`;
+        showSuccess(`Registration confirmed${userId ? ` (ID: ${userId})` : ""}. Please sign in to continue.`);
     } catch (error) {
         // Catches network failures and thrown HTTP errors
         console.error('Failed to fetch data:', error);
@@ -174,7 +182,6 @@ loginForm.addEventListener("submit", async (e) => {
         localStorage.removeItem("pendingUserId");
         form.reset();
 
-        console.log(resJson.user);
         state.loggedInUser = resJson.user; // { id, name, email, upi_id, created_at }
 
         // store current user and jwt in local storage
@@ -196,7 +203,6 @@ loginForm.addEventListener("submit", async (e) => {
             }
 
             state.expenseLists = resBody.expense_lists;
-            console.log(resBody.expense_lists)
         } catch (error) {
             console.error("Failed to fetch expense lists:", error);
             showError(error.message || String(error));
@@ -263,4 +269,38 @@ async function restoreSessionOnLoad() {
         authView.hidden = false;
         appView.hidden = true;
     }
+}
+
+// user logout
+function logout() {
+    // 1. Remove stored JWT and cached user data
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("activeUser");
+    localStorage.removeItem("pendingUserId");
+
+    // 2. Reset in-memory app state
+    state.pendingLoginUser = null;
+    state.loggedInUser = null;
+    state.expenseLists = [];
+    state.activeExpenseListId = "";
+    if ("lists" in state) state.lists = [];
+    if ("ledgers" in state) state.ledgers = [];
+
+    // 3. Clear rendered lists and close any open detail drawers
+    expenseListsGrid?.replaceChildren();
+    ledgersGrid?.replaceChildren();
+    if (workspace) workspace.hidden = true;
+    if (ledgerWorkspace) ledgerWorkspace.hidden = true;
+
+    const badge = document.getElementById("currentUserBadge");
+    if (badge) badge.textContent = "";
+
+    // 4. Reset forms/status and switch back to the login screen
+    loginForm?.reset();
+    registerForm?.reset();
+    clearStatus();
+    setAuthTab("login");
+
+    if (appView) appView.hidden = true;
+    if (authView) authView.hidden = false;
 }
