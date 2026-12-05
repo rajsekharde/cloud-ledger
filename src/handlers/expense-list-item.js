@@ -39,33 +39,16 @@ export async function createExpense(request, env, isPayment = false) {
             .bind(listId, body.title.trim(), amountRes.value, type)
             .first();
 
-        if (!inserted) {
-            if (isPayment) {
-                return jsonResponse({ error: "Failed to create payment" }, 500);
-            } else {
-                return jsonResponse({ error: "Failed to create expense" }, 500);
-            }
-        }
+        return jsonResponse({ error: "Failed to create expense list item" }, 500);
 
-        if (isPayment) {
-            return jsonResponse({
-                payment_id: inserted.id,
-                expense_list_id: inserted.list_id,
-                title: inserted.title,
-                amount: inserted.amount,
-                type: inserted.type,
-                created_at: inserted.created_at
-            }, 201);
-        } else {
-            return jsonResponse({
-                expense_id: inserted.id,
-                expense_list_id: inserted.list_id,
-                title: inserted.title,
-                amount: inserted.amount,
-                type: inserted.type,
-                created_at: inserted.created_at
-            }, 201);
-        }
+        return jsonResponse({
+            item_id: inserted.id,
+            expense_list_id: inserted.list_id,
+            title: inserted.title,
+            amount: inserted.amount,
+            type: inserted.type,
+            created_at: inserted.created_at
+        }, 201);
 
     } catch (err) {
         const message = err?.message || "";
@@ -149,7 +132,7 @@ export async function updateExpenseListItem(request, env) {
 
         return jsonResponse({
             item_id: updated.id,
-            list_id: updated.list_id,
+            expense_list_id: updated.list_id,
             new_title: updated.title,
             new_amount: updated.amount,
             created_at: updated.created_at,

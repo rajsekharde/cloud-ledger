@@ -10,7 +10,7 @@
 
 import { jsonResponse, parsePositiveId } from "./handlers/utils";
 import { runningStatus } from "./handlers/app";
-import { createUser, getUsers } from "./handlers/user";
+import { createUser, getUsers, getUserById } from "./handlers/user";
 import { createExpenseList, getExpenseAmounts, getExpenseLists, updateExpenseList } from "./handlers/expense-list";
 import { createExpense, getExpenseListItems, updateExpenseListItem, deleteExpenseListItem } from "./handlers/expense-list-item";
 
@@ -46,6 +46,7 @@ export default {
 			return jsonResponse({ error: "Method not allowed" }, 405);
 		}
 
+		// Dynamic route: /expense-list-items/:id
 		const expenseByIdMatch = url.pathname.match(/^\/expense-list-items\/([^/]+)$/);
 		if (expenseByIdMatch) {
 			const itemId = parsePositiveId(expenseByIdMatch[1]);
@@ -55,6 +56,20 @@ export default {
 
 			if (request.method === "DELETE") {
 				return deleteExpenseListItem(env, itemId);
+			}
+			return jsonResponse({ error: "Method not allowed" }, 405);
+		}
+
+		// Dynamic route: /users/:id
+		const userByIdMatch = url.pathname.match(/^\/users\/(\d+)$/);
+		if (userByIdMatch) {
+			const userId = parsePositiveId(userByIdMatch[1]);
+			if (!userId) {
+				return jsonResponse({ error: "Path parameter 'id' must be a positive integer" }, 400);
+			}
+
+			if (request.method === "GET") {
+				return getUserById(env, userId);
 			}
 			return jsonResponse({ error: "Method not allowed" }, 405);
 		}

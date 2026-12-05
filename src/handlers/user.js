@@ -1,5 +1,6 @@
 import { jsonResponse, hashPassword } from "./utils";
 
+// Create a user
 export async function createUser(request, env) {
     let body;
     try {
@@ -71,6 +72,36 @@ export async function getUsers(env) {
         const combined = `${message} ${causeMessage}`;
 
         console.error("D1 get users failed:", combined);
+
+        return jsonResponse({ error: "Internal server error" }, 500);
+    }
+}
+
+// Get user details by id
+export async function getUserById(env, userId) {
+    try {
+        const result = await env.DB
+            .prepare("SELECT id, name, email, upi_id, created_at FROM users WHERE id = ?1")
+            .bind(userId)
+            .first();
+
+        if (!result) {
+            return jsonResponse({ error: "User not found" }, 404);
+        }
+
+        return jsonResponse({
+            user_id: result.id,
+            name: result.name,
+            email: result.email,
+            upi_id: result.upi_id,
+            created_at: result.created_at
+        }, 200);
+    } catch (err) {
+        const message = err?.message || "";
+        const causeMessage = err?.cause?.message || "";
+        const combined = `${message} ${causeMessage}`;
+
+        console.error("D1 get user failed:", combined);
 
         return jsonResponse({ error: "Internal server error" }, 500);
     }

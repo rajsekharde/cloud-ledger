@@ -63,16 +63,35 @@ make deploy
 ## REST API Endpoints
 
 user:
-- register: POST /users/register {name, email, password}
+- register: POST /users/register
+    - request body: {name, email, password}
+    - response body: {user_id}
 - get all users: GET /users
+    - response body: {users: [{id, name, email, upi_id, created_at}]}
+- get user by id: GET /users/:id
+    - response body: {user_id, name, email, upi_id, created_at}
 
 expenses:
-- create an expense list: POST /expense-lists {user_id, title}
+- create an expense list: POST /expense-lists
+    - request body: {user_id, title}
+    - response body: {expense_list_id, title, created_at}
 - get all expense lists: GET /expense-lists (filter by user_id using query ?user_id=)
-- update an expense list: PATCH /expense-lists {id, title}
-- create an expense: POST /expenses {list_id, title, amount} (amount: real)
-- create a payment: POST /expenses/payments {list_id, title, amount}
-- update an expense/payment: PATCH /expense-list-items {id, title, amount}
+    - response body: {expense_lists: [{id, user_id, title, created_at, updated_at}]}
+- update an expense list: PATCH /expense-lists
+    - request body: {id, title}
+    - response body: {expense_list_id, new_title, created_at, updated_at}
+- create an expense: POST /expenses
+    - request body: {list_id, title, amount} (amount: real)
+    - response body: {item_id, expenese_list_id, title, amount, type, created_at}
+- create a payment: POST /expenses/payments
+    - request body: {list_id, title, amount} (amount: real)
+    - response body: {item_id, expenese_list_id, title, amount, type, created_at}
+- update an expense/payment: PATCH /expense-list-items
+    - request body: {id, title, amount}
+    - response body: {item_id, expense_list_id, new_title, new_amount, created_at, updated_at}
 - get all items for an expense list: GET /expense-lists/:id/items
+    - response body: {expense_list_items: [{id, list_id, title, amount, type, created_at, updated_at}]}
 - get amounts for an expense list: GET /expense-lists/:id/amounts
+    - response body: {expense_list_id, title, total_expenses, total_payments, remaining_balance}
 - delete an expense list item: DELETE /expense-list-items/:id
+    - response body: {deleted: true, item: {id, list_id, amount, type, created_at}}
