@@ -70,4 +70,5 @@ expenses:
 - create an expense list: POST /expense-lists {user_id, title}
 - get all expense lists: GET /expense-lists (filter by user_id using query ?user_id=)
 - update an expense list: PATCH /expense-lists {id, title}
-- create an expense: POST /expenses {list_id, title, amount, type} (amount: real numbers, type: 'expense')
+- create an expense: POST /expenses {list_id, title, amount} (amount: real)
+- create a payment: POST /expenses/payments {list_id, title, amount}

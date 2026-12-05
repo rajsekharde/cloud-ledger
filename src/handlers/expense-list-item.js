@@ -1,7 +1,7 @@
 import { parsePositiveAmount, jsonResponse } from "./utils";
 
 // Create an expense
-export async function createExpense(request, env) {
+export async function createExpense(request, env, isPayment = false) {
     let body;
     try {
         body = await request.json();
@@ -24,11 +24,10 @@ export async function createExpense(request, env) {
     if (typeof body.title !== "string" || !body.title.trim()) {
         return jsonResponse({ error: "Field 'title' is required" }, 400);
     }
-    if (typeof body.type !== "string" || !body.type.trim()) {
-        if (body.type !== 'expense' || body.type != 'payment') {
-            return jsonResponse({ error: "Field 'type' must have values 'expense'/'payment'" }, 400);
-        }
-        return jsonResponse({ error: "Field 'type' is required" }, 400);
+
+    let type = 'expense'
+    if (isPayment) {
+        type = 'payment'
     }
 
     const amountRes = parsePositiveAmount(body.amount, "amount");
@@ -37,21 +36,36 @@ export async function createExpense(request, env) {
     try {
         const inserted = await env.DB
             .prepare("INSERT INTO expense_list_items (list_id, title, amount, type) VALUES (?1, ?2, ?3, ?4) RETURNING id, list_id, title, amount, type, created_at")
-            .bind(listId, body.title.trim(), amountRes.value, body.type.trim())
+            .bind(listId, body.title.trim(), amountRes.value, type)
             .first();
 
         if (!inserted) {
-            return jsonResponse({ error: "Failed to create expense" }, 500);
+            if (isPayment) {
+                return jsonResponse({ error: "Failed to create payment" }, 500);
+            } else {
+                return jsonResponse({ error: "Failed to create expense" }, 500);
+            }
         }
 
-        return jsonResponse({
-            expense_id: inserted.id,
-            expense_list_id: inserted.list_id,
-            title: inserted.title,
-            amount: inserted.amount,
-            type: inserted.type,
-            created_at: inserted.created_at
-        }, 201);
+        if (isPayment) {
+            return jsonResponse({
+                payment_id: inserted.id,
+                expense_list_id: inserted.list_id,
+                title: inserted.title,
+                amount: inserted.amount,
+                type: inserted.type,
+                created_at: inserted.created_at
+            }, 201);
+        } else {
+            return jsonResponse({
+                expense_id: inserted.id,
+                expense_list_id: inserted.list_id,
+                title: inserted.title,
+                amount: inserted.amount,
+                type: inserted.type,
+                created_at: inserted.created_at
+            }, 201);
+        }
 
     } catch (err) {
         const message = err?.message || "";

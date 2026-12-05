@@ -56,6 +56,12 @@ export default {
 				} else {
 					return jsonResponse({ error: "Method not allowed" }, 405)
 				}
+			case '/expenses/payments':
+				if (request.method === 'POST') {
+					return createExpense(request, env, true)
+				} else {
+					return jsonResponse({ error: "Method not allowed" }, 405)
+				}
 
 			default:
 				return jsonResponse({ error: "Not found" }, 404)
