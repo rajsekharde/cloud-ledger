@@ -24,11 +24,11 @@
 			<p class="muted">Sign in or create an account to manage your expense lists.</p>
 
 			<div class="tabs" role="tablist">
-				<button type="button" id="tabRegister" role="tab" aria-selected="true">Register</button>
-				<button type="button" id="tabLogin" role="tab" aria-selected="false">Sign in</button>
+				<button type="button" id="tabRegister" role="tab" aria-selected="false">Register</button>
+				<button type="button" id="tabLogin" role="tab" aria-selected="true">Sign in</button>
 			</div>
 
-			<form id="registerForm" class="stack">
+			<form id="registerForm" class="stack" hidden>
 				<label>
 					Username
 					<input name="name" type="text" placeholder="yourName" required />
@@ -48,7 +48,7 @@
 				<button type="submit">Create account</button>
 			</form>
 
-			<form id="loginForm" class="stack" hidden>
+			<form id="loginForm" class="stack">
 				<label>
 					Email
 					<input name="email" type="email" placeholder="you@example.com" required />
@@ -68,54 +68,110 @@
 	<!-- Main workspace -->
 	<div id="appView" hidden>
 		<header class="topbar">
-			<h1>Expenses</h1>
+			<div class="view-switcher">
+				<label for="sectionSelect" class="sr-only">Switch section</label>
+				<select id="sectionSelect" class="topbar-select" aria-label="Switch section">
+					<option value="expense-lists" selected>Expense Lists</option>
+					<option value="ledgers">Ledgers</option>
+				</select>
+			</div>
 			<div class="user-bar">
 				<span id="currentUserBadge" class="user-badge"></span>
-				<button type="button" id="switchUserBtn">Switch user</button>
+				<button type="button" id="switchUserBtn">Sign Out</button>
 			</div>
 		</header>
 
 		<main class="layout">
-			<aside class="sidebar">
-				<form id="newListForm" class="row-form">
-					<input name="title" placeholder="New list title" required />
-					<button type="submit">Add</button>
-				</form>
-				<ul id="listsNav" class="list-nav"></ul>
-			</aside>
-
-			<section id="workspace" class="workspace" hidden>
-				<form id="renameListForm" class="row-form">
-					<input id="listTitleInput" name="title" required />
-					<button type="submit">Rename</button>
+			<!-- Expense Lists Dashboard -->
+			<section id="expenseListsView" class="dashboard-view">
+				<form id="newListForm" class="create-bar">
+					<input name="title" placeholder="New expense list title" required />
+					<button type="submit">Create List</button>
 				</form>
 
-				<div id="totals" class="totals"></div>
+				<div id="expenseListsGrid" class="card-grid"></div>
 
-				<form id="newItemForm" class="item-form">
-					<select name="kind" aria-label="Entry type">
-						<option value="expense">Expense</option>
-						<option value="payment">Payment</option>
-					</select>
-					<input name="title" placeholder="Description" required />
-					<input name="amount" type="number" step="0.01" min="0.01" placeholder="0.00" required />
-					<button type="submit">Add</button>
-				</form>
+				<section id="workspace" class="detail-drawer" hidden>
+					<div class="detail-header">
+						<form id="renameListForm" class="row-form">
+							<input id="listTitleInput" name="title" required />
+							<button type="submit">Rename</button>
+						</form>
+						<button type="button" id="closeListWorkspaceBtn" class="close-btn"
+							aria-label="Close expense list details">Close</button>
+					</div>
 
-				<table>
-					<thead>
-						<tr>
-							<th>Item</th>
-							<th class="num">Amount</th>
-							<th></th>
-						</tr>
-					</thead>
-					<tbody id="itemsBody"></tbody>
-				</table>
+					<div id="totals" class="totals"></div>
+
+					<form id="newItemForm" class="item-form">
+						<select name="kind" aria-label="Entry type">
+							<option value="expense">Expense</option>
+							<option value="payment">Payment</option>
+						</select>
+						<input name="title" placeholder="Description" required />
+						<input name="amount" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+						<button type="submit">Add</button>
+					</form>
+
+					<div class="detail-scroll">
+						<table>
+							<thead>
+								<tr>
+									<th>Item</th>
+									<th class="num">Amount</th>
+									<th></th>
+								</tr>
+							</thead>
+							<tbody id="itemsBody"></tbody>
+						</table>
+					</div>
+				</section>
 			</section>
 
-			<section id="emptyState" class="workspace">
-				<p>Select or create an expense list.</p>
+			<!-- Ledgers Dashboard -->
+			<section id="ledgersView" class="dashboard-view" hidden>
+				<form id="newLedgerForm" class="create-bar">
+					<input name="title" placeholder="New ledger title" required />
+					<button type="submit">Create Ledger</button>
+				</form>
+
+				<div id="ledgersGrid" class="card-grid"></div>
+
+				<section id="ledgerWorkspace" class="detail-drawer" hidden>
+					<div class="detail-header">
+						<form id="renameLedgerForm" class="row-form">
+							<input id="ledgerTitleInput" name="title" required />
+							<button type="submit">Rename</button>
+						</form>
+						<button type="button" id="closeLedgerWorkspaceBtn" class="close-btn"
+							aria-label="Close ledger details">Close</button>
+					</div>
+
+					<div id="ledgerSummary" class="totals"></div>
+
+					<form id="newLedgerEntryForm" class="item-form">
+						<select name="direction" aria-label="Entry direction">
+							<option value="credit">Credit</option>
+							<option value="debit">Debit</option>
+						</select>
+						<input name="counterparty" placeholder="Person or account" required />
+						<input name="amount" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+						<button type="submit">Add</button>
+					</form>
+
+					<div class="detail-scroll">
+						<table>
+							<thead>
+								<tr>
+									<th>Entry</th>
+									<th class="num">Amount</th>
+									<th></th>
+								</tr>
+							</thead>
+							<tbody id="ledgerEntriesBody"></tbody>
+						</table>
+					</div>
+				</section>
 			</section>
 		</main>
 	</div>
