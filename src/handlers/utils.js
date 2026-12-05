@@ -52,3 +52,12 @@ export function parsePositiveIntParam(rawValue, paramName) {
 
     return { value: parsed, error: null };
 }
+
+export function parsePositiveAmount(val, fieldName = "amount") {
+    if (typeof val !== "number" || !Number.isFinite(val) || val <= 0) {
+        return { value: null, error: `Field '${fieldName}' must be a positive number` };
+    }
+    // Optional: round to 2 decimal places for currency if you store decimal/paise/rupees
+    const rounded = Math.round(val * 100) / 100;
+    return { value: rounded, error: null };
+}

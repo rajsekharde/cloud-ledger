@@ -11,7 +11,8 @@
 import { jsonResponse } from "./handlers/utils";
 import { runningStatus } from "./handlers/app";
 import { createUser, getUsers } from "./handlers/user";
-import { createExpenseList, getExpenseLists, updateExpenseList } from "./handlers/expense";
+import { createExpenseList, getExpenseLists, updateExpenseList } from "./handlers/expense-list";
+import { createExpense } from "./handlers/expense-list-item";
 
 export default {
 	async fetch(request, env, ctx) {
@@ -37,7 +38,7 @@ export default {
 				} else {
 					return jsonResponse({ error: "Method not allowed" }, 405)
 				}
-			
+
 			case '/expense-lists':
 				if (request.method === 'POST') {
 					return createExpenseList(request, env)
@@ -45,6 +46,13 @@ export default {
 					return getExpenseLists(request, env)
 				} else if (request.method === 'PATCH') {
 					return updateExpenseList(request, env)
+				} else {
+					return jsonResponse({ error: "Method not allowed" }, 405)
+				}
+
+			case '/expenses':
+				if (request.method === 'POST') {
+					return createExpense(request, env)
 				} else {
 					return jsonResponse({ error: "Method not allowed" }, 405)
 				}
