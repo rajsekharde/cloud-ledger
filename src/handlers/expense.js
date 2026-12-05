@@ -97,3 +97,64 @@ export async function getExpenseLists(request, env) {
         return jsonResponse({ error: "Internal server error" }, 500);
     }
 }
+
+// Update an expense list
+export async function updateExpenseList(request, env) {
+    let body;
+    try {
+        body = await request.json();
+    } catch (err) {
+        return jsonResponse({ error: "Invalid JSON payload", detail: err.message }, 400);
+    }
+
+    if (!body || typeof body !== "object") {
+        return jsonResponse({ error: "JSON body must be an object" }, 400);
+    }
+
+    const id =
+        typeof body.id === "number" && Number.isInteger(body.id) && body.id > 0
+            ? body.id
+            : null;
+
+    if (!id) {
+        return jsonResponse({ error: "Field 'id' must be a positive integer" }, 400);
+    }
+    if (typeof body.title !== "string" || !body.title.trim()) {
+        return jsonResponse({ error: "Field 'title' is required" }, 400);
+    }
+
+    try {
+        const updated = await env.DB
+            .prepare("UPDATE expense_lists SET title = ?1, updated_at = datetime('now') WHERE id = ?2 RETURNING id, title, created_at, updated_at")
+            .bind(body.title.trim(), id)
+            .first();
+
+        if (!updated) {
+            return jsonResponse({ error: "Expense list not found" }, 404);
+        }
+
+        return jsonResponse({
+            expense_list_id: updated.id,
+            new_title: updated.title,
+            created_at: updated.created_at,
+            updated_at: updated.updated_at
+        }, 200);
+
+    } catch (err) {
+        const message = err?.message || "";
+        const causeMessage = err?.cause?.message || "";
+        const combined = `${message} ${causeMessage}`;
+
+        console.error("D1 update expense_list failed:", combined);
+
+        if (combined.includes("NOT NULL constraint failed")) {
+            return jsonResponse({ error: "Missing required expense_list fields" }, 400);
+        }
+
+        if (combined.includes("no such table")) {
+            return jsonResponse({ error: "Database schema not initialized" }, 500);
+        }
+
+        return jsonResponse({ error: "Internal server error" }, 500);
+    }
+}

@@ -69,3 +69,4 @@ user:
 expenses:
 - create expense list: POST /expense-lists {user_id, title}
 - get all expense lists: GET /expense-lists (filter by user_id using query ?user_id=)
+- update an expense list: PATCH /expense-lists {id, title}
