@@ -124,7 +124,6 @@ loginForm.addEventListener("submit", async (e) => {
 
         localStorage.removeItem("pendingUserId");
         form.reset();
-        showMainPage(resJson.user);
 
         // load expense lists for a user
         try {
@@ -141,7 +140,9 @@ loginForm.addEventListener("submit", async (e) => {
             }
 
             state.lists = resBody.expense_lists;
-            console.log(state);
+            // console.log(state);
+
+            showMainPage(resJson.user);
         } catch(error) {
             console.error("Failed to fetch expense lists:", error);
             showError(error.message || String(error));
@@ -193,10 +194,34 @@ function showMainPage(user) {
 
     authView.hidden = true;
     appView.hidden = false;
+
+    displayExpenseLists()
+
     if (typeof userBar !== "undefined" && userBar) userBar.hidden = false;
 
     const badge = document.getElementById("currentUserBadge");
     if (badge) {
         badge.textContent = user.name || user.email;
+    }
+}
+
+// display expense lists for a user
+function displayExpenseLists() {
+    const grid = document.getElementById("expenseListsGrid");
+    const expenseLists = state.lists;
+
+    // Clear existing cards first if re-rendering
+    grid.replaceChildren();
+
+    for (const item of expenseLists) {
+        const card = document.createElement("div");
+        card.className = "summary-card";
+        card.dataset.id = String(item.id);
+
+        const titleEl = document.createElement("h3");
+        titleEl.textContent = item.title;
+
+        card.append(titleEl);
+        grid.appendChild(card);
     }
 }
