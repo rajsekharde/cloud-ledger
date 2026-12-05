@@ -73,6 +73,9 @@ user:
 - user log in: POST /users/login
     - request body: {email, password}
     - response body: {status, user: {id, name, email, upi_id, created_at}, access_token}
+- verify jwt and get user: GET /auth/me
+    - request header: Authorization: Bearer jwt
+    - response body: {user: {id, name, email, upi_id, created_at}}
 
 expenses:
 - create an expense list: POST /expense-lists

@@ -10,7 +10,7 @@
 
 import { jsonResponse, parsePositiveId } from "./handlers/utils";
 import { runningStatus } from "./handlers/app";
-import { createUser, getUsers, getUserById, userLogin } from "./handlers/user";
+import { createUser, getUsers, getUserById, userLogin, handleGetMe } from "./handlers/user";
 import { createExpenseList, getExpenseAmounts, getExpenseLists, updateExpenseList } from "./handlers/expense-list";
 import { createExpense, getExpenseListItems, updateExpenseListItem, deleteExpenseListItem } from "./handlers/expense-list-item";
 
@@ -91,6 +91,12 @@ export default {
 			case '/users/login':
 				if (request.method === 'POST') {
 					return userLogin(request, env)
+				} else {
+					return jsonResponse({ error: "Method not allowed" }, 405)
+				}
+			case '/auth/me':
+				if (request.method === 'GET') {
+					return handleGetMe(request, env)
 				} else {
 					return jsonResponse({ error: "Method not allowed" }, 405)
 				}

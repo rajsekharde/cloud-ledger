@@ -8,6 +8,8 @@ tabLogin.addEventListener("click", () => {
     setAuthTab("login")
 })
 
+restoreSessionOnLoad();
+
 
 // global state of the app
 const state = {
@@ -174,7 +176,10 @@ loginForm.addEventListener("submit", async (e) => {
 
         console.log(resJson.user);
         state.loggedInUser = resJson.user; // { id, name, email, upi_id, created_at }
+
+        // store current user and jwt in local storage
         localStorage.setItem("activeUser", JSON.stringify(resJson.user));
+        localStorage.setItem("accessToken", resJson.access_token)
 
         // load expense lists for a user
         try {
@@ -204,3 +209,58 @@ loginForm.addEventListener("submit", async (e) => {
         showError(error.message || String(error));
     }
 });
+
+// auto login on page load
+async function restoreSessionOnLoad() {
+    const token = localStorage.getItem('accessToken')
+    if (!token) {
+        authView.hidden = false;
+        appView.hidden = true;
+        return;
+    }
+
+    try {
+        // Ask your Worker/API to verify the JWT and return the current user (and/or lists)
+        const meResponse = await fetch("/auth/me", {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
+
+        if (!meResponse.ok) {
+            // Token is expired or invalid
+            localStorage.removeItem("accessToken")
+            authView.hidden = false;
+            appView.hidden = true;
+            return;
+        }
+
+        const meData = await meResponse.json();
+        state.loggedInUser = meData.user;
+
+        const listsUrl = new URL("/expense-lists", window.location.origin);
+        listsUrl.searchParams.set("user_id", String(meData.user.id));
+
+        const listsResponse = await fetch(listsUrl.toString(), {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
+
+        if (listsResponse.ok) {
+            const listsData = await listsResponse.json();
+            state.expenseLists = Array.isArray(listsData?.expense_lists)
+                ? listsData.expense_lists
+                : [];
+        }
+
+        showMainPage(state.loggedInUser);
+        displayExpenseLists(state.expenseLists);
+    } catch (err) {
+        console.error("Session restore failed:", err);
+        authView.hidden = false;
+        appView.hidden = true;
+    }
+}

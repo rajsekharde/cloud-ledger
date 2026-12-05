@@ -177,3 +177,62 @@ export async function userLogin(request, env) {
         access_token: token
     }, 200);
 }
+
+// verify jwt token and get user details
+import { jwtVerify } from "jose";
+import { errors as joseErrors } from "jose";
+
+export async function handleGetMe(request, env) {
+    if (!env.JWT_SECRET) {
+        console.error("JWT_SECRET is not configured");
+        return jsonResponse({ error: "Internal server error" }, 500);
+    }
+
+    const authHeader = request.headers.get("Authorization") || "";
+    if (!authHeader.startsWith("Bearer ")) {
+        return jsonResponse({ error: "Missing or invalid Authorization header" }, 401);
+    }
+
+    const token = authHeader.slice("Bearer ".length).trim();
+    if (!token) {
+        return jsonResponse({ error: "Missing token" }, 401);
+    }
+
+    let payload;
+    try {
+        const secret = new TextEncoder().encode(env.JWT_SECRET);
+        const verified = await jwtVerify(token, secret, {
+            algorithms: ["HS256"],
+        });
+        payload = verified.payload;
+    } catch (err) {
+        if (err instanceof joseErrors.JWTExpired) {
+            return jsonResponse({ error: "Token has expired" }, 401);
+        }
+        return jsonResponse({ error: "Invalid token" }, 401);
+    }
+
+    const userId = payload.sub;
+    if (!userId) {
+        return jsonResponse({ error: "Token missing subject claim" }, 401);
+    }
+
+    let user;
+    try {
+        user = await env.DB
+            .prepare("SELECT id, name, email, upi_id, created_at FROM users WHERE id = ?1")
+            .bind(userId)
+            .first();
+    } catch (err) {
+        const message = err?.message || "";
+        const causeMessage = err?.cause?.message || "";
+        console.error("D1 get user in /auth/me failed:", `${message} ${causeMessage}`.trim());
+        return jsonResponse({ error: "Internal server error" }, 500);
+    }
+
+    if (!user) {
+        return jsonResponse({ error: "User not found" }, 401);
+    }
+
+    return jsonResponse({ user }, 200);
+}
