@@ -61,3 +61,20 @@ export function parsePositiveAmount(val, fieldName = "amount") {
     const rounded = Math.round(val * 100) / 100;
     return { value: rounded, error: null };
 }
+
+export function parsePositiveId(rawId) {
+    if (typeof rawId !== "string" || !/^\d+$/.test(rawId)) {
+        return null;
+    }
+    const parsed = Number(rawId);
+    if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+        return null;
+    }
+    return parsed;
+}
+
+export function roundMoney(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return 0;
+    return Math.round(num * 100) / 100;
+}

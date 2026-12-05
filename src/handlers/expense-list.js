@@ -1,4 +1,4 @@
-import { jsonResponse, parsePositiveIntParam } from "./utils";
+import { jsonResponse, parsePositiveIntParam, roundMoney } from "./utils";
 
 // Create an expense list
 export async function createExpenseList(request, env) {
@@ -155,6 +155,48 @@ export async function updateExpenseList(request, env) {
             return jsonResponse({ error: "Database schema not initialized" }, 500);
         }
 
+        return jsonResponse({ error: "Internal server error" }, 500);
+    }
+}
+
+// Get total amount, total expenses, total payments
+export async function getExpenseAmounts(env, listId) {
+    try {
+        const list = await env.DB
+            .prepare("SELECT id, user_id, title FROM expense_lists WHERE id = ?1")
+            .bind(listId)
+            .first();
+
+        if (!list) {
+            return jsonResponse({ error: "Expense list not found" }, 404);
+        }
+
+        const totals = await env.DB
+            .prepare(
+                `SELECT
+                    COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS total_expenses,
+                    COALESCE(SUM(CASE WHEN type = 'payment' THEN amount ELSE 0 END), 0) AS total_payments
+                 FROM expense_list_items
+                 WHERE list_id = ?1`
+            )
+            .bind(listId)
+            .first();
+
+        const totalExpenses = roundMoney(totals?.total_expenses ?? 0);
+        const totalPayments = roundMoney(totals?.total_payments ?? 0);
+        const remainingBalance = roundMoney(totalExpenses - totalPayments);
+
+        return jsonResponse({
+            expense_list_id: list.id,
+            title: list.title,
+            total_expenses: totalExpenses,
+            total_payments: totalPayments,
+            remaining_balance: remainingBalance
+        }, 200);
+    } catch (err) {
+        const message = err?.message || "";
+        const causeMessage = err?.cause?.message || "";
+        console.error("D1 get expense list summary failed:", `${message} ${causeMessage}`);
         return jsonResponse({ error: "Internal server error" }, 500);
     }
 }

@@ -72,3 +72,4 @@ expenses:
 - update an expense list: PATCH /expense-lists {id, title}
 - create an expense: POST /expenses {list_id, title, amount} (amount: real)
 - create a payment: POST /expenses/payments {list_id, title, amount}
+- get amounts for an expense list: GET /expense-lists/:id/amounts
