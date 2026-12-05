@@ -246,7 +246,6 @@ body {
 .summary-card {
     display: flex;
     flex-direction: column;
-    gap: 10px;
     padding: 16px;
     border: 1px solid var(--border, #d0d5dd);
     border-radius: 10px;
@@ -267,37 +266,10 @@ body {
     outline: 2px solid rgba(37, 99, 235, 0.2);
 }
 
-.summary-card__title {
+.summary-card p {
     margin: 0;
-    font-size: 1.05rem;
-    font-weight: 600;
 }
 
-.summary-card__meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 0.85rem;
-    color: var(--muted, #475467);
-}
-
-.summary-card__txns {
-    list-style: none;
-    margin: 0;
-    padding: 8px 0 0;
-    border-top: 1px solid var(--border, #eaecf0);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 0.875rem;
-}
-
-.summary-card__txn {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-}
 
 /* Full scrollable detail panel below the grid */
 .detail-drawer {

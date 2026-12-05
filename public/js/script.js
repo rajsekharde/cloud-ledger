@@ -14,6 +14,38 @@ const loginForm = document.getElementById("loginForm");
 const authView = document.getElementById("authView");
 const appView = document.getElementById("appView");
 
+// switch between expense list and ledger dashboards
+const sectionSelect = document.getElementById("sectionSelect");
+const expenseListsView = document.getElementById("expenseListsView");
+const ledgersView = document.getElementById("ledgersView");
+
+let hasLoadedLedgers = false;
+
+function syncSectionView(section) {
+    const isLedgers = section === "ledgers";
+
+    if (expenseListsView) {
+        expenseListsView.hidden = isLedgers;
+    }
+    if (ledgersView) {
+        ledgersView.hidden = !isLedgers;
+    }
+
+    if (isLedgers && !hasLoadedLedgers) {
+        hasLoadedLedgers = true;
+        // Call your ledgers loader here once ready, e.g.:
+        // loadLedgers();
+    }
+}
+
+sectionSelect?.addEventListener("change", (event) => {
+    syncSectionView(event.currentTarget.value);
+});
+
+// Sync on startup so the visible section matches #sectionSelect
+syncSectionView(sectionSelect?.value || "expense-lists");
+
+
 tabRegister?.addEventListener("click", () => setAuthTab("register"));
 tabLogin?.addEventListener("click", () => setAuthTab("login"));
 signOutBtn?.addEventListener("click", logout);

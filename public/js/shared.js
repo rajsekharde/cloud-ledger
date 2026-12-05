@@ -22,7 +22,13 @@ export function displayExpenseLists() {
         const titleEl = document.createElement("h3");
         titleEl.textContent = item.title;
 
-        card.append(titleEl);
+        const createdEl = document.createElement("p");
+        createdEl.textContent = `Created: ${item.created_at}`;
+
+        const updatedEl = document.createElement("p");
+        updatedEl.textContent = `Updated: ${item.updated_at}`;
+
+        card.append(titleEl, createdEl, updatedEl);
         grid.appendChild(card);
     }
 }
