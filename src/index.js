@@ -12,7 +12,7 @@ import { jsonResponse, parsePositiveId } from "./handlers/utils";
 import { runningStatus } from "./handlers/app";
 import { createUser, getUsers } from "./handlers/user";
 import { createExpenseList, getExpenseAmounts, getExpenseLists, updateExpenseList } from "./handlers/expense-list";
-import { createExpense, getExpenseListItems } from "./handlers/expense-list-item";
+import { createExpense, getExpenseListItems, updateExpenseListItem } from "./handlers/expense-list-item";
 
 export default {
 	async fetch(request, env, ctx) {
@@ -91,6 +91,13 @@ export default {
 				} else {
 					return jsonResponse({ error: "Method not allowed" }, 405)
 				}
+			
+			case '/expense-list-items':
+				if (request.method === 'PATCH') {
+					return updateExpenseListItem(request, env)
+				} else {
+					return jsonResponse({ error: "Method not allowed" }, 405)
+					}
 
 			default:
 				return jsonResponse({ error: "Not found" }, 404)

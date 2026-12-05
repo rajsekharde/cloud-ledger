@@ -108,3 +108,69 @@ export async function getExpenseListItems(env, listId) {
         return jsonResponse({ error: "Internal server error" }, 500);
     }
 }
+
+// Update an expense list item
+export async function updateExpenseListItem(request, env) {
+    let body;
+    try {
+        body = await request.json();
+    } catch (err) {
+        return jsonResponse({ error: "Invalid JSON payload", detail: err.message }, 400);
+    }
+
+    if (!body || typeof body !== "object") {
+        return jsonResponse({ error: "JSON body must be an object" }, 400);
+    }
+
+    const id =
+        typeof body.id === "number" && Number.isInteger(body.id) && body.id > 0
+            ? body.id
+            : null;
+
+    if (!id) {
+        return jsonResponse({ error: "Field 'id' must be a positive integer" }, 400);
+    }
+    if (typeof body.title !== "string" || !body.title.trim()) {
+        return jsonResponse({ error: "Field 'title' is required" }, 400);
+    }
+
+    const amountRes = parsePositiveAmount(body.amount, "amount");
+    if (amountRes.error) return jsonResponse({ error: amountRes.error }, 400);
+
+    try {
+        const updated = await env.DB
+            .prepare("UPDATE expense_list_items SET title = ?1, amount = ?2, updated_at = datetime('now') WHERE id = ?3 RETURNING id, list_id, title, amount, created_at, updated_at")
+            .bind(body.title.trim(), amountRes.value, id)
+            .first();
+
+        if (!updated) {
+            return jsonResponse({ error: "Expense list not found" }, 404);
+        }
+
+        return jsonResponse({
+            item_id: updated.id,
+            list_id: updated.list_id,
+            new_title: updated.title,
+            new_amount: updated.amount,
+            created_at: updated.created_at,
+            updated_at: updated.updated_at
+        }, 200);
+
+    } catch (err) {
+        const message = err?.message || "";
+        const causeMessage = err?.cause?.message || "";
+        const combined = `${message} ${causeMessage}`;
+
+        console.error("D1 update expense_list_item failed:", combined);
+
+        if (combined.includes("NOT NULL constraint failed")) {
+            return jsonResponse({ error: "Missing required expense_list fields" }, 400);
+        }
+
+        if (combined.includes("no such table")) {
+            return jsonResponse({ error: "Database schema not initialized" }, 500);
+        }
+
+        return jsonResponse({ error: "Internal server error" }, 500);
+    }
+}
