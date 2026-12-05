@@ -85,3 +85,26 @@ export async function createExpense(request, env, isPayment = false) {
         return jsonResponse({ error: "Internal server error" }, 500);
     }
 }
+
+// Get all items for an expense list
+export async function getExpenseListItems(env, listId) {
+    try {
+        const rows = env.DB
+            .prepare(
+                "SELECT id, list_id, title, amount, type, created_at, updated_at FROM expense_list_items WHERE list_id = ?1 ORDER BY id ASC"
+            )
+            .bind(listId)
+
+        const { results } = await rows.all();
+
+        return jsonResponse({ expense_list_items: results ?? [] }, 200);
+    } catch (err) {
+        const message = err?.message || "";
+        const causeMessage = err?.cause?.message || "";
+        const combined = `${message} ${causeMessage}`;
+
+        console.error("D1 get expense list items failed:", combined);
+
+        return jsonResponse({ error: "Internal server error" }, 500);
+    }
+}

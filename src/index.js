@@ -12,22 +12,36 @@ import { jsonResponse, parsePositiveId } from "./handlers/utils";
 import { runningStatus } from "./handlers/app";
 import { createUser, getUsers } from "./handlers/user";
 import { createExpenseList, getExpenseAmounts, getExpenseLists, updateExpenseList } from "./handlers/expense-list";
-import { createExpense } from "./handlers/expense-list-item";
+import { createExpense, getExpenseListItems } from "./handlers/expense-list-item";
 
 export default {
 	async fetch(request, env, ctx) {
 		const url = new URL(request.url);
 
+		const expenseListAmountsMatch = url.pathname.match(/^\/expense-lists\/([^/]+)\/amounts$/);
+		const expenseListItemsMatch = url.pathname.match(/^\/expense-lists\/([^/]+)\/items$/);
+
 		// Dynamic route: /expense-lists/:id/amounts
-		const expenseListSummaryMatch = url.pathname.match(/^\/expense-lists\/([^/]+)\/amounts$/);
-		if (expenseListSummaryMatch) {
-			const listId = parsePositiveId(expenseListSummaryMatch[1]);
+		if (expenseListAmountsMatch) {
+			const listId = parsePositiveId(expenseListAmountsMatch[1]);
 			if (!listId) {
 				return jsonResponse({ error: "Path parameter 'id' must be a positive integer" }, 400);
 			}
 
 			if (request.method === "GET") {
 				return getExpenseAmounts(env, listId);
+			}
+			return jsonResponse({ error: "Method not allowed" }, 405);
+		}
+		// Dynamic route: /expense-lists/:id/items
+		if (expenseListItemsMatch) {
+			const listId = parsePositiveId(expenseListItemsMatch[1]);
+			if (!listId) {
+				return jsonResponse({ error: "Path parameter 'id' must be a positive integer" }, 400);
+			}
+
+			if (request.method === "GET") {
+				return getExpenseListItems(env, listId);
 			}
 			return jsonResponse({ error: "Method not allowed" }, 405);
 		}
