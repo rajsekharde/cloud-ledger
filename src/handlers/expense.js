@@ -1,4 +1,4 @@
-import { jsonResponse } from "./utils";
+import { jsonResponse, parsePositiveIntParam } from "./utils";
 
 // Create an expense list
 export async function createExpenseList(request, env) {
@@ -55,6 +55,44 @@ export async function createExpenseList(request, env) {
         if (combined.includes("no such table")) {
             return jsonResponse({ error: "Database schema not initialized" }, 500);
         }
+
+        return jsonResponse({ error: "Internal server error" }, 500);
+    }
+}
+
+// Get all expense lists, filter by user_id
+export async function getExpenseLists(request, env) {
+    const url = new URL(request.url);
+    const { value: userId, error } = parsePositiveIntParam(
+        url.searchParams.get("user_id"),
+        "user_id"
+    );
+
+    if (error) {
+        return jsonResponse({ error }, 400);
+    }
+
+    try {
+        const statement = userId !== null
+            ? env.DB
+                .prepare(
+                    "SELECT id, user_id, title, created_at, updated_at FROM expense_lists WHERE user_id = ?1 ORDER BY id ASC"
+                )
+                .bind(userId)
+            : env.DB
+                .prepare(
+                    "SELECT id, user_id, title, created_at, updated_at FROM expense_lists ORDER BY id ASC"
+                );
+
+        const { results } = await statement.all();
+
+        return jsonResponse({ expense_lists: results ?? [] }, 200);
+    } catch (err) {
+        const message = err?.message || "";
+        const causeMessage = err?.cause?.message || "";
+        const combined = `${message} ${causeMessage}`;
+
+        console.error("D1 get expense lists failed:", combined);
 
         return jsonResponse({ error: "Internal server error" }, 500);
     }

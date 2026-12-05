@@ -11,7 +11,7 @@
 import { jsonResponse } from "./handlers/utils";
 import { runningStatus } from "./handlers/app";
 import { createUser, getUsers } from "./handlers/user";
-import { createExpenseList } from "./handlers/expense";
+import { createExpenseList, getExpenseLists } from "./handlers/expense";
 
 export default {
 	async fetch(request, env, ctx) {
@@ -41,6 +41,8 @@ export default {
 			case '/expense-lists':
 				if (request.method === 'POST') {
 					return createExpenseList(request, env)
+				} else if (request.method === 'GET') {
+					return getExpenseLists(request, env)
 				} else {
 					return jsonResponse({ error: "Method not allowed" }, 405)
 				}

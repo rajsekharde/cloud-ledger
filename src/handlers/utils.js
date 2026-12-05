@@ -35,3 +35,20 @@ export async function verifyPassword(password, storedHash) {
     ).join("");
     return hashHex === originalHex;
 }
+
+export function parsePositiveIntParam(rawValue, paramName) {
+    if (rawValue === null) {
+        return { value: null, error: null };
+    }
+
+    if (!/^\d+$/.test(rawValue)) {
+        return { value: null, error: `Query param '${paramName}' must be a positive integer` };
+    }
+
+    const parsed = Number(rawValue);
+    if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+        return { value: null, error: `Query param '${paramName}' must be a positive integer` };
+    }
+
+    return { value: parsed, error: null };
+}
