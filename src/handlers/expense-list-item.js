@@ -174,3 +174,41 @@ export async function updateExpenseListItem(request, env) {
         return jsonResponse({ error: "Internal server error" }, 500);
     }
 }
+
+// Delete an expense list item
+export async function deleteExpenseListItem(env, itemId) {
+    try {
+        const deleted = await env.DB
+            .prepare(
+                `DELETE FROM expense_list_items
+				 WHERE id = ?1
+				 RETURNING id, list_id, title, amount, type, created_at`
+            )
+            .bind(itemId)
+            .first();
+
+        if (!deleted) {
+            return jsonResponse({ error: "Expense list item not found" }, 404);
+        }
+
+        return jsonResponse(
+            {
+                deleted: true,
+                item: deleted,
+            },
+            200
+        );
+    } catch (err) {
+        const message = err?.message || "";
+        const causeMessage = err?.cause?.message || "";
+        const combined = `${message} ${causeMessage}`;
+
+        console.error("D1 delete expense_list_item failed:", combined);
+
+        if (combined.includes("no such table")) {
+            return jsonResponse({ error: "Database schema not initialized" }, 500);
+        }
+
+        return jsonResponse({ error: "Internal server error" }, 500);
+    }
+}

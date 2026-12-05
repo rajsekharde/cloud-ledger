@@ -12,7 +12,7 @@ import { jsonResponse, parsePositiveId } from "./handlers/utils";
 import { runningStatus } from "./handlers/app";
 import { createUser, getUsers } from "./handlers/user";
 import { createExpenseList, getExpenseAmounts, getExpenseLists, updateExpenseList } from "./handlers/expense-list";
-import { createExpense, getExpenseListItems, updateExpenseListItem } from "./handlers/expense-list-item";
+import { createExpense, getExpenseListItems, updateExpenseListItem, deleteExpenseListItem } from "./handlers/expense-list-item";
 
 export default {
 	async fetch(request, env, ctx) {
@@ -42,6 +42,19 @@ export default {
 
 			if (request.method === "GET") {
 				return getExpenseListItems(env, listId);
+			}
+			return jsonResponse({ error: "Method not allowed" }, 405);
+		}
+
+		const expenseByIdMatch = url.pathname.match(/^\/expense-list-items\/([^/]+)$/);
+		if (expenseByIdMatch) {
+			const itemId = parsePositiveId(expenseByIdMatch[1]);
+			if (!itemId) {
+				return jsonResponse({ error: "Path parameter 'id' must be a positive integer" }, 400);
+			}
+
+			if (request.method === "DELETE") {
+				return deleteExpenseListItem(env, itemId);
 			}
 			return jsonResponse({ error: "Method not allowed" }, 405);
 		}
@@ -91,13 +104,13 @@ export default {
 				} else {
 					return jsonResponse({ error: "Method not allowed" }, 405)
 				}
-			
+
 			case '/expense-list-items':
 				if (request.method === 'PATCH') {
 					return updateExpenseListItem(request, env)
 				} else {
 					return jsonResponse({ error: "Method not allowed" }, 405)
-					}
+				}
 
 			default:
 				return jsonResponse({ error: "Not found" }, 404)

@@ -75,3 +75,4 @@ expenses:
 - update an expense/payment: PATCH /expense-list-items {id, title, amount}
 - get all items for an expense list: GET /expense-lists/:id/items
 - get amounts for an expense list: GET /expense-lists/:id/amounts
+- delete an expense list item: DELETE /expense-list-items/:id
