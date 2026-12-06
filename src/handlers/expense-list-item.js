@@ -39,7 +39,9 @@ export async function createExpense(request, env, isPayment = false) {
             .bind(listId, body.title.trim(), amountRes.value, type)
             .first();
 
-        return jsonResponse({ error: "Failed to create expense list item" }, 500);
+        if (!inserted) {
+            return jsonResponse({ error: "Failed to create expense list item" }, 500);
+        }
 
         return jsonResponse({
             item_id: inserted.id,

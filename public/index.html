@@ -16,9 +16,15 @@
 		</a>
 	</header>
 
+	<!-- Loading Page -->
+	<section id="loadingView">
+		<div>
+			<h2>Loading...</h2>
+		</div>
+	</section>
 
 	<!-- Login / Registration screen -->
-	<section id="authView" class="auth-wrap">
+	<section id="authView" class="auth-wrap" hidden>
 		<div class="auth-card">
 			<p class="muted">Sign in or create an account to manage your expense lists and ledgers.</p>
 
@@ -90,7 +96,7 @@
 
 				<div id="expenseListsGrid" class="card-grid"></div>
 
-				<div id="activeListContainer"></div>
+				<div id="activeListContainer" hidden></div>
 			</section>
 
 			<!-- Ledgers Dashboard -->
@@ -141,7 +147,7 @@
 		</main>
 	</div>
 
-	<script type="module" src="js/script.js"></script>
+	<script type="module" src="js/main.js"></script>
 </body>
 
 </html>

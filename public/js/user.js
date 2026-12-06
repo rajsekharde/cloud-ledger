@@ -1,5 +1,4 @@
-import "./expense-list.js";
-import { state } from "./shared.js";
+import { clearState, state } from "./state.js";
 import { displayExpenseLists } from "./expense.js";
 
 const authStatus = document.getElementById("status");
@@ -12,8 +11,12 @@ const tabRegister = document.getElementById("tabRegister");
 const tabLogin = document.getElementById("tabLogin");
 const registerForm = document.getElementById("registerForm");
 const loginForm = document.getElementById("loginForm");
+
+const loadingView = document.getElementById("loadingView");
 const authView = document.getElementById("authView");
 const appView = document.getElementById("appView");
+
+const activeList = document.getElementById("activeListContainer");
 
 // switch between expense list and ledger dashboards
 const sectionSelect = document.getElementById("sectionSelect");
@@ -49,10 +52,6 @@ syncSectionView(sectionSelect?.value || "expense-lists");
 
 tabRegister?.addEventListener("click", () => setAuthTab("register"));
 tabLogin?.addEventListener("click", () => setAuthTab("login"));
-signOutBtn?.addEventListener("click", logout);
-
-// verify stored jwt and login on start up
-restoreSessionOnLoad();
 
 
 // helper functions
@@ -88,20 +87,6 @@ function showSuccess(message) {
     el.classList.remove("is-error");
     el.classList.add("is-success");
     el.hidden = false;
-}
-
-function showMainPage() {
-    const user = state.loggedInUser;
-    
-    authView.hidden = true;
-    appView.hidden = false;
-
-    if (typeof userBar !== "undefined" && userBar) userBar.hidden = false;
-
-    const badge = document.getElementById("currentUserBadge");
-    if (badge) {
-        badge.textContent = user.name || user.email;
-    }
 }
 
 
@@ -147,6 +132,8 @@ registerForm.addEventListener("submit", async (e) => {
         setAuthTab("login");
         
         loginForm.elements.email.value = email;
+
+        state.registeredUser = data;
         
         showSuccess(`Registration confirmed${userId ? ` (ID: ${userId})` : ""}. Please sign in to continue.`);
     } catch (error) {
@@ -160,6 +147,9 @@ registerForm.addEventListener("submit", async (e) => {
 loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     clearStatus();
+
+    // clear app state
+    clearState();
 
     const form = e.currentTarget || loginForm;
     const fd = new FormData(form);
@@ -183,13 +173,11 @@ loginForm.addEventListener("submit", async (e) => {
             throw new Error(errMsg);
         }
 
-        localStorage.removeItem("pendingUserId");
         form.reset();
 
         state.loggedInUser = resJson.user; // { id, name, email, upi_id, created_at }
 
         // store current user and jwt in local storage
-        localStorage.setItem("activeUser", JSON.stringify(resJson.user));
         localStorage.setItem("accessToken", resJson.access_token)
 
         // load expense lists for a user
@@ -226,61 +214,22 @@ loginForm.addEventListener("submit", async (e) => {
     }
 });
 
-// auto login on page load
-async function restoreSessionOnLoad() {
-    const token = localStorage.getItem('accessToken')
-    if (!token) {
-        authView.hidden = false;
-        appView.hidden = true;
-        return;
+// switches from auth page to main page
+function showMainPage() {
+    const user = state.loggedInUser;
+    if(!user) {
+        return
     }
 
-    try {
-        // Ask your Worker/API to verify the JWT and return the current user (and/or lists)
-        const meResponse = await fetch("/auth/me", {
-            method: "GET",
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-        });
+    loadingView.hidden = true;
+    authView.hidden = true;
+    appView.hidden = false;
 
-        if (!meResponse.ok) {
-            // Token is expired or invalid
-            localStorage.removeItem("accessToken")
-            authView.hidden = false;
-            appView.hidden = true;
-            return;
-        }
+    if (typeof userBar !== "undefined" && userBar) userBar.hidden = false;
 
-        const meData = await meResponse.json();
-        state.loggedInUser = meData.user;
-
-        const listsUrl = new URL("/expense-lists", window.location.origin);
-        listsUrl.searchParams.set("user_id", String(meData.user.id));
-
-        const listsResponse = await fetch(listsUrl.toString(), {
-            method: "GET",
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-        });
-
-        if (listsResponse.ok) {
-            const listsData = await listsResponse.json();
-            state.expenseLists = Array.isArray(listsData?.expense_lists)
-                ? listsData.expense_lists
-                : [];
-            state.expenseListsById = new Map(
-                state.expenseLists.map((item) => [String(item.id), item])
-            );
-        }
-
-        showMainPage(state.loggedInUser);
-        displayExpenseLists(state.expenseLists);
-    } catch (err) {
-        console.error("Session restore failed:", err);
-        authView.hidden = false;
-        appView.hidden = true;
+    const badge = document.getElementById("currentUserBadge");
+    if (badge) {
+        badge.textContent = user.name || user.email;
     }
 }
 
@@ -288,22 +237,14 @@ async function restoreSessionOnLoad() {
 function logout() {
     // 1. Remove stored JWT and cached user data
     localStorage.removeItem("accessToken");
-    localStorage.removeItem("activeUser");
-    localStorage.removeItem("pendingUserId");
 
     // 2. Reset in-memory app state
-    state.pendingLoginUser = null;
-    state.loggedInUser = null;
-    state.expenseLists = [];
-    state.activeExpenseListId = "";
-    if ("lists" in state) state.lists = [];
-    if ("ledgers" in state) state.ledgers = [];
+    clearState()
 
     // 3. Clear rendered lists and close any open detail drawers
     expenseListsGrid?.replaceChildren();
     ledgersGrid?.replaceChildren();
-    if (workspace) workspace.hidden = true;
-    if (ledgerWorkspace) ledgerWorkspace.hidden = true;
+    activeList.replaceChildren();
 
     const badge = document.getElementById("currentUserBadge");
     if (badge) badge.textContent = "";
@@ -311,9 +252,8 @@ function logout() {
     // 4. Reset forms/status and switch back to the login screen
     loginForm?.reset();
     registerForm?.reset();
-    clearStatus();
-    setAuthTab("login");
 
     if (appView) appView.hidden = true;
     if (authView) authView.hidden = false;
 }
+document.getElementById("signOutBtn").addEventListener("click", () => logout());

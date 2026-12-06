@@ -58,6 +58,17 @@ body {
     flex-shrink: 0;
 }
 
+/* Loading screen */
+#loadingView {
+    margin-top: 80px;
+}
+
+#loadingView div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
 
 /* Auth screen */
 .auth-wrap {
@@ -271,26 +282,57 @@ body {
 }
 
 
-/* Full scrollable detail panel below the grid */
-.detail-drawer {
-    border: 1px solid var(--border, #d0d5dd);
-    border-radius: 10px;
-    padding: 16px;
-    background: var(--card-bg, #fff);
+/* Active expense list */
+
+#activeListContainer {
+    width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    padding: 20px;
+    background-color: #ffffff;
 }
 
-.detail-header {
+#activeListContainer h2 {
+    margin: 0;
+    padding: 0;
+}
+
+#activeListContainer .listDetailDiv {
     display: flex;
-    align-items: center;
+    flex-direction: row;
     justify-content: space-between;
-    gap: 12px;
+    margin: 10px 0px;
 }
 
-.detail-scroll {
-    max-height: 360px;
-    overflow-y: auto;
-    border-top: 1px solid var(--border, #eaecf0);
+#activeListContainer p {
+    margin: 0;
+    padding: 0;
+}
+
+#activeListContainer #createExpenseForm {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    margin: 10px 0px;
+}
+
+#activeListContainer #newExpenseTitle {
+    width: 60%;
+}
+
+#activeListContainer .expenseEntry {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: 10px 0px;
+    border-bottom: 1px solid gray;
+}
+
+#activeListContainer .expenseDetail {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-between;
 }

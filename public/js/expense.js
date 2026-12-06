@@ -1,4 +1,71 @@
-import { state } from "./shared.js";
+import { state } from "./state.js";
+
+// create expense list
+newListForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const newListForm = document.getElementById("newListForm");
+    const form = e.currentTarget || newListForm;
+    const fd = new FormData(form);
+    const title = fd.get("title").toString().trim();
+
+    const user = state.loggedInUser;
+
+    try {
+        const response = await fetch("/expense-lists", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ user_id: user.id, title: title })
+        });
+
+        // Parse the response body as JSON
+        const data = await response.json();
+
+        // Check if the HTTP status is 200-299
+        if (!response.ok) {
+            const errMsg = `HTTP Status: ${response.status}, Error: ${data.error}`;
+            // showError(errMsg)
+            throw new Error(errMsg);
+        }
+
+        // console.log(data);
+
+        // load expense lists for a user
+        try {
+            const url = new URL("/expense-lists", window.location.origin);
+            url.searchParams.set("user_id", user.id);
+
+            const response = await fetch(url.toString(), {
+                method: "GET",
+            });
+
+            const resBody = await response.json();
+            if (!resBody) {
+                console.error("Invalid response body for fetch expense lists");
+            }
+
+            // update state
+            state.expenseLists = resBody.expense_lists;
+            state.expenseListsById = new Map(
+                resBody.expense_lists.map((item) => [String(item.id), item])
+            );
+
+        } catch (error) {
+            console.error("Failed to fetch expense lists:", error);
+            showError(error.message || String(error));
+        }
+
+        displayExpenseLists();
+
+        form.reset();
+    } catch (error) {
+        // Catches network failures and thrown HTTP errors
+        console.error('Failed to create list:', error);
+        showError(error.message || String(error));
+    }
+});
 
 
 // display expense lists for a user
@@ -35,6 +102,7 @@ export function displayExpenseLists() {
 export async function displayList(e) {
     const container = document.getElementById("activeListContainer");
     container.replaceChildren();
+    container.hidden = false;
 
     const listId = e.currentTarget.dataset.id;
 
@@ -47,34 +115,73 @@ export async function displayList(e) {
     const list = state.expenseListsById.get(listId);
     const expenses = data.expense_list_items;
 
+    // store expenses in state
+    state.activeExpenseListItems = expenses;
+
+
+    // title
+    const title = document.createElement("h2");
+    title.textContent = list.title;
 
     // details
     const detailDiv = document.createElement('div');
     detailDiv.className = "listDetailDiv";
 
-    const title = document.createElement("h2");
-    title.textContent = list.title;
+    const timeDiv = document.createElement('div');
+    timeDiv.className = "listTimeDiv";
 
     const created = document.createElement("p");
-    created.textContent = list.created_at;
+    created.textContent = `Created: ${list.created_at}`;
 
     const updated = document.createElement("p");
-    updated.textContent = list.updated_at;
+    updated.textContent = `Updated: ${list.updated_at}`;
 
-    detailDiv.append(title, created, updated);
+    timeDiv.append(created, updated);
 
+    const buttonDiv = document.createElement('div');
+    buttonDiv.className = "listButtonDiv";
 
     // close button
     const closeBtn = document.createElement("button");
     closeBtn.className = "closeListBtn";
-    closeBtn.textContent = "Close";
+    closeBtn.textContent = "Close List";
     closeBtn.addEventListener("click", () => {
+        state.activeExpenseList = null;
+        state.activeExpenses = [];
         container.replaceChildren();
+        container.hidden = true;
     })
+
+    // delete button
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "deleteListBtn";
+    deleteBtn.textContent = "Delete List";
+    deleteBtn.addEventListener("click", async () => {
+        container.replaceChildren();
+        container.hidden = true;
+
+        // const r1 = await fetch(`/expense-lists/${state.activeExpenseList.id}`, {
+        //     method: 'DELETE'
+        // });
+
+        const r2 = await fetch(`/expense-lists?user_id=${state.loggedInUser.id}`)
+        const d2 = await r2.json();
+
+        state.expenseLists = d2.expense_lists;
+        state.activeExpenseList = null;
+        state.activeExpenses = null;
+
+        displayExpenseLists();
+    })
+
+    buttonDiv.append(closeBtn, deleteBtn);
+
+    detailDiv.append(timeDiv, buttonDiv);
 
 
     // create expense form
     const form = document.createElement("form");
+    form.id = "createExpenseForm";
     form.className = "createEntryForm";
 
     const titleInput = document.createElement("input");
@@ -98,10 +205,71 @@ export async function displayList(e) {
     button.textContent = "Add Expense";
 
     form.append(titleInput, amountInput, button);
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault()
+
+        const form = e.currentTarget;
+        const fd = new FormData(form);
+
+        const listId = state.activeExpenseList.id;
+        const title = fd.get("title").toString().trim();
+        const amount = fd.get("amount");
+
+        const response = await fetch("/expenses", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ list_id: Number(listId), title: title, amount: Number(amount) })
+        });
+
+        const respData = await response.json();
+
+        const resp = await fetch(`/expense-lists/${listId}/items`, {
+            method: 'GET'
+        })
+        const data = await resp.json();
+
+        const list = state.expenseListsById.get(listId);
+        const expenses = data.expense_list_items;
+
+        // store expenses in state
+        state.activeExpenseListItems = expenses;
+
+        const container = document.getElementById("expenseListContainer");
+        container.replaceChildren();
+
+        for (const item of expenses) {
+            const holder = document.createElement("div");
+            holder.className = "expenseEntry";
+            holder.dataset.id = String(item.id);
+
+            const title = document.createElement("p");
+            title.className = "expenseTitle";
+            title.textContent = item.title;
+
+            const holder2 = document.createElement("div");
+            holder2.className = "expenseDetail";
+
+            const created = document.createElement("p");
+            created.className = "expenseDate";
+            created.textContent = item.created_at;
+
+            const amount = document.createElement("p");
+            amount.className = "expenseAmount";
+            amount.textContent = item.amount;
+
+            holder2.append(created, amount);
+
+            holder.append(title, holder2);
+            listContainer.appendChild(holder);
+        }
+    })
 
 
     const listContainer = document.createElement("div");
     listContainer.className = "listContainer";
+    listContainer.id = "expenseListContainer";
 
     for (const item of expenses) {
         const holder = document.createElement("div");
@@ -112,6 +280,9 @@ export async function displayList(e) {
         title.className = "expenseTitle";
         title.textContent = item.title;
 
+        const holder2 = document.createElement("div");
+        holder2.className = "expenseDetail";
+
         const created = document.createElement("p");
         created.className = "expenseDate";
         created.textContent = item.created_at;
@@ -120,17 +291,20 @@ export async function displayList(e) {
         amount.className = "expenseAmount";
         amount.textContent = item.amount;
 
-        holder.append(title, created, amount);
+        holder2.append(created, amount);
+
+        holder.append(title, holder2);
         listContainer.appendChild(holder);
     }
 
-    // delete button
-    const deleteBtn = document.createElement("button");
-    deleteBtn.className = "deleteListBtn";
-    deleteBtn.textContent = "Delete List";
-    deleteBtn.addEventListener("click", () => {
-        container.replaceChildren();
-    })
+    container.append(title, detailDiv, form, listContainer);
 
-    container.append(detailDiv, closeBtn, form, listContainer, deleteBtn);
+    // update state
+    state.activeExpenseList = list;
+
+    // scroll to the active list section
+    container.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+    });
 }
