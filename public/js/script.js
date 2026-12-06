@@ -1,5 +1,6 @@
 import "./expense-list.js";
-import { state, displayExpenseLists } from "./shared.js";
+import { state } from "./shared.js";
+import { displayExpenseLists } from "./expense.js";
 
 const authStatus = document.getElementById("status");
 const signOutBtn = document.getElementById("signOutBtn");
@@ -205,7 +206,13 @@ loginForm.addEventListener("submit", async (e) => {
                 console.error("Invalid response body for fetch expense lists");
             }
 
+            // store lists in state
             state.expenseLists = resBody.expense_lists;
+            state.expenseListsById = new Map(
+                resBody.expense_lists.map((item) => [String(item.id), item])
+            );
+
+
         } catch (error) {
             console.error("Failed to fetch expense lists:", error);
             showError(error.message || String(error));
@@ -263,6 +270,9 @@ async function restoreSessionOnLoad() {
             state.expenseLists = Array.isArray(listsData?.expense_lists)
                 ? listsData.expense_lists
                 : [];
+            state.expenseListsById = new Map(
+                state.expenseLists.map((item) => [String(item.id), item])
+            );
         }
 
         showMainPage(state.loggedInUser);

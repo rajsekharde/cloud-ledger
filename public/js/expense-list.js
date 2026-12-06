@@ -1,4 +1,5 @@
-import { state, displayExpenseLists } from "./shared.js";
+import { state } from "./shared.js";
+import { displayList } from "./expense.js";
 
 const newListForm = document.getElementById("newListForm");
 const createListBtn = document.getElementById("createListBtn");
@@ -65,7 +66,12 @@ newListForm.addEventListener("submit", async (e) => {
                 console.error("Invalid response body for fetch expense lists");
             }
 
+            // update state
             state.expenseLists = resBody.expense_lists;
+            state.expenseListsById = new Map(
+                resBody.expense_lists.map((item) => [String(item.id), item])
+            );
+
         } catch (error) {
             console.error("Failed to fetch expense lists:", error);
             showError(error.message || String(error));
