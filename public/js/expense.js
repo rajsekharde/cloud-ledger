@@ -101,10 +101,20 @@ export function displayExpenseLists() {
 // display expenses after clicking on a list card
 export async function displayList(e) {
     const container = document.getElementById("activeListContainer");
-    container.replaceChildren();
-    container.hidden = false;
 
     const listId = e.currentTarget.dataset.id;
+    // close list if it's already active
+    if(state.activeExpenseList && listId === String(state.activeExpenseList.id)) {
+        state.activeExpenseList = null;
+        state.activeExpenses = [];
+        container.replaceChildren();
+        container.hidden = true;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+    }
+
+    container.replaceChildren();
+    container.hidden = false;
 
     // fetch expenses
     const resp = await fetch(`/expense-lists/${listId}/items`, {
@@ -116,6 +126,7 @@ export async function displayList(e) {
     const expenses = data.expense_list_items;
 
     // store expenses in state
+    state.activeExpenseList = list;
     state.activeExpenseListItems = expenses;
 
 
@@ -150,6 +161,7 @@ export async function displayList(e) {
         state.activeExpenses = [];
         container.replaceChildren();
         container.hidden = true;
+        window.scrollTo({ top: 0, behavior: "smooth" });
     })
 
     // delete button
@@ -170,6 +182,8 @@ export async function displayList(e) {
         state.expenseLists = d2.expense_lists;
         state.activeExpenseList = null;
         state.activeExpenses = null;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
 
         displayExpenseLists();
     })
