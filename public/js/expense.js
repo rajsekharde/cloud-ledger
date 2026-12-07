@@ -1,4 +1,4 @@
-import { logout, showToast, state } from "./state.js";
+import { logout, showToast, sleep, state } from "./state.js";
 
 // create expense list
 newListForm.addEventListener("submit", async (e) => {
@@ -136,6 +136,13 @@ export async function displayList(list_id, refresh = false) {
 
     container.replaceChildren();
     container.hidden = false;
+
+    // set loading text
+    const loadingText = document.createElement("p");
+    loadingText.className = "loadingText";
+    loadingText.textContent = "Loading..."
+
+    container.append(loadingText);
 
     // fetch expenses
     const resp = await fetch(`/expense-lists/${listId}/items`, {
@@ -346,6 +353,8 @@ export async function displayList(list_id, refresh = false) {
 
     displayExpenses(listContainer);
 
+    // await sleep(); // test loading text
+    loadingText.hidden = true;
     container.append(title, detailDiv, amountHolder, form, listContainer);
 
     // scroll to the active list section

@@ -33,7 +33,7 @@ export function clearState() {
     state.registeredUser = null;
     state.loggedInUser = null;
     state.expenseLists = [],
-    state.expenseListsById = new Map();
+        state.expenseListsById = new Map();
     state.activeExpenseList = null;
     state.activeExpenses = [];
 }
@@ -79,3 +79,8 @@ export function logout() {
     showToast("Signed Out", "success");
 }
 document.getElementById("signOutBtn").addEventListener("click", () => logout());
+
+
+export function sleep(sec = 2) {
+    return new Promise((resolve) => setTimeout(resolve, sec * 1000));
+}
