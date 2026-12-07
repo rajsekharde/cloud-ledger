@@ -1,4 +1,4 @@
-import { logout, state } from "./state.js";
+import { logout, showToast, state } from "./state.js";
 
 // create expense list
 newListForm.addEventListener("submit", async (e) => {
@@ -29,9 +29,12 @@ newListForm.addEventListener("submit", async (e) => {
             const errMsg = `HTTP Status: ${response.status}, Error: ${data.error}`;
 
             // logout if unauthorized
-            if(response.status === 401) logout();
+            if(response.status === 401) {
+                logout();
+                showToast("Unauthorized", "error");
+            }
 
-            // showError(errMsg)
+            showToast(errMsg, "error");
             throw new Error(errMsg);
         }
 
@@ -49,6 +52,7 @@ newListForm.addEventListener("submit", async (e) => {
             const resBody = await response.json();
             if (!resBody) {
                 console.error("Invalid response body for fetch expense lists");
+                showToast("Invalid response body for fetch expense lists", "error");
             }
 
             // update state
@@ -57,18 +61,23 @@ newListForm.addEventListener("submit", async (e) => {
                 resBody.expense_lists.map((item) => [String(item.id), item])
             );
 
+            // show toast
+            showToast("Expense list created", "success");
+
         } catch (error) {
             console.error("Failed to fetch expense lists:", error);
-            showError(error.message || String(error));
+            // showError(error.message || String(error));
+            showToast("Failed to fetch expense lists", "error");
         }
 
         displayExpenseLists();
 
         form.reset();
+
     } catch (error) {
         // Catches network failures and thrown HTTP errors
         console.error('Failed to create list:', error);
-        showError(error.message || String(error));
+        showToast("Failed to create expense lists", "error");
     }
 });
 
@@ -178,6 +187,7 @@ export async function displayList(e) {
             method: 'DELETE'
         });
         if(!r1.ok) {
+            showToast("Failed to delete expense list", "error");
             console.error("Failed to delet list");
             return;
         };
@@ -194,6 +204,8 @@ export async function displayList(e) {
 
         displayExpenseLists();
         window.scrollTo({ top: 0, behavior: "smooth" });
+
+        showToast("Expense list deleted", "success");
     })
 
     buttonDiv.append(closeBtn, deleteBtn);
@@ -286,6 +298,9 @@ export async function displayList(e) {
             holder.append(title, holder2);
             listContainer.appendChild(holder);
         }
+
+        showToast("Expense added", "success");
+        form.reset();
     })
 
 

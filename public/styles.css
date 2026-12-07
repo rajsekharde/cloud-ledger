@@ -100,18 +100,19 @@ body {
 
 /* Auth screen */
 .auth-wrap {
-    min-height: 100dvh;
-    display: grid;
-    place-items: center;
+    height: 100%;
+    display: flex;
+    justify-content: center;
     padding: 20px;
 }
 
 .auth-card {
-    width: min(400px, 100%);
+    width: 50%;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 24px;
+    margin-top: 20%;
 }
 
 .auth-card h1 {
@@ -148,7 +149,8 @@ body {
 }
 
 .stack {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 12px;
 }
 

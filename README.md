@@ -99,11 +99,12 @@ expenses:
     - response body: {expense_list_items: [{id, list_id, title, amount, type, created_at, updated_at}]}
 - get amounts for an expense list: GET /expense-lists/:id/amounts
     - response body: {expense_list_id, title, total_expenses, total_payments, remaining_balance}
+- delete an expense list: DELETE /expense-lists/:id
+    - response body: {deleted: true, id}
 - delete an expense list item: DELETE /expense-list-items/:id
     - response body: {deleted: true, item: {id, list_id, amount, type, created_at}}
 
 
 ## Pending Tasks
 
-- Set up DELETE /expense-lists/:id endpoint: delete an expense list and its items
 - Ledgers

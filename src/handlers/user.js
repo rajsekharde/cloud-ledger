@@ -146,7 +146,7 @@ export async function userLogin(request, env) {
         return jsonResponse({ error: "Internal server error" }, 500);
     }
 
-    let passwordMatch = verifyPassword(body.password, dbUser.password_hash);
+    let passwordMatch = await verifyPassword(body.password, dbUser.password_hash);
     if (!passwordMatch) {
         return jsonResponse({ error: "Incorrect credentials" }, 401);
     }

@@ -1,3 +1,24 @@
+const authStatus = document.getElementById("status");
+const signOutBtn = document.getElementById("signOutBtn");
+const expenseListsGrid = document.getElementById("expenseListsGrid");
+const workspace = document.getElementById("workspace");
+const ledgersGrid = document.getElementById("ledgersGrid");
+const ledgerWorkspace = document.getElementById("ledgerWorkspace");
+const tabRegister = document.getElementById("tabRegister");
+const tabLogin = document.getElementById("tabLogin");
+const registerForm = document.getElementById("registerForm");
+const loginForm = document.getElementById("loginForm");
+
+const loadingView = document.getElementById("loadingView");
+const authView = document.getElementById("authView");
+const appView = document.getElementById("appView");
+
+const activeList = document.getElementById("activeListContainer");
+
+const sectionSelect = document.getElementById("sectionSelect");
+const expenseListsView = document.getElementById("expenseListsView");
+const ledgersView = document.getElementById("ledgersView");
+
 // global app state
 export const state = {
     registeredUser: null,
@@ -54,5 +75,7 @@ export function logout() {
 
     if (appView) appView.hidden = true;
     if (authView) authView.hidden = false;
+
+    showToast("Signed Out", "success");
 }
 document.getElementById("signOutBtn").addEventListener("click", () => logout());
