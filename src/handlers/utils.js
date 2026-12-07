@@ -1,3 +1,6 @@
+import { jwtVerify } from "jose";
+import { errors as joseErrors } from "jose";
+
 const CORS_HEADERS = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
@@ -77,4 +80,44 @@ export function roundMoney(value) {
     const num = Number(value);
     if (!Number.isFinite(num)) return 0;
     return Math.round(num * 100) / 100;
+}
+
+export async function verifyJWT(request, env) {
+    if (!env.JWT_SECRET) {
+        console.error("JWT_SECRET is not configured");
+        return {verified: false, error: "Internal server error" };
+    }
+
+    if(!request || !request.headers) return {verified: false, error: "Invalid request"};
+
+    const authHeader = request.headers.get("Authorization") || "";
+    if (!authHeader.startsWith("Bearer ")) {
+        return {verified: false, error: "Missing or invalid Authorization header" };
+    }
+
+    const token = authHeader.slice("Bearer ".length).trim();
+    if (!token) {
+        return {verified: false, error: "Missing token" };
+    }
+
+    let payload;
+    try {
+        const secret = new TextEncoder().encode(env.JWT_SECRET);
+        const verified = await jwtVerify(token, secret, {
+            algorithms: ["HS256"],
+        });
+        payload = verified.payload;
+    } catch (err) {
+        if (err instanceof joseErrors.JWTExpired) {
+            return {verified: false, error: "Token has expired" };
+        }
+        return {verified: false, error: "Invalid token" };
+    }
+
+    const userId = payload.sub;
+    if (!userId) {
+        return {verified: false, error: "Token missing subject claim" };
+    }
+
+    return { verified: true, userId: userId };
 }

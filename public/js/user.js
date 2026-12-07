@@ -1,4 +1,4 @@
-import { clearState, state } from "./state.js";
+import { clearState, state, logout } from "./state.js";
 import { displayExpenseLists } from "./expense.js";
 
 const authStatus = document.getElementById("status");
@@ -233,27 +233,3 @@ function showMainPage() {
     }
 }
 
-// user logout
-function logout() {
-    // 1. Remove stored JWT and cached user data
-    localStorage.removeItem("accessToken");
-
-    // 2. Reset in-memory app state
-    clearState()
-
-    // 3. Clear rendered lists and close any open detail drawers
-    expenseListsGrid?.replaceChildren();
-    ledgersGrid?.replaceChildren();
-    activeList.replaceChildren();
-
-    const badge = document.getElementById("currentUserBadge");
-    if (badge) badge.textContent = "";
-
-    // 4. Reset forms/status and switch back to the login screen
-    loginForm?.reset();
-    registerForm?.reset();
-
-    if (appView) appView.hidden = true;
-    if (authView) authView.hidden = false;
-}
-document.getElementById("signOutBtn").addEventListener("click", () => logout());

@@ -16,3 +16,43 @@ export function clearState() {
     state.activeExpenseList = null;
     state.activeExpenses = [];
 }
+
+export function showToast(message, type = "info", durationMs = 3000) {
+    const container = document.getElementById("toastContainer");
+    if (!container) return;
+
+    const toast = document.createElement("div");
+    toast.className = `toast toast--${type}`;
+    toast.textContent = message;
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.remove();
+    }, durationMs);
+}
+
+// user logout
+export function logout() {
+    // 1. Remove stored JWT and cached user data
+    localStorage.removeItem("accessToken");
+
+    // 2. Reset in-memory app state
+    clearState()
+
+    // 3. Clear rendered lists and close any open detail drawers
+    expenseListsGrid?.replaceChildren();
+    ledgersGrid?.replaceChildren();
+    activeList.replaceChildren();
+
+    const badge = document.getElementById("currentUserBadge");
+    if (badge) badge.textContent = "";
+
+    // 4. Reset forms/status and switch back to the login screen
+    loginForm?.reset();
+    registerForm?.reset();
+
+    if (appView) appView.hidden = true;
+    if (authView) authView.hidden = false;
+}
+document.getElementById("signOutBtn").addEventListener("click", () => logout());

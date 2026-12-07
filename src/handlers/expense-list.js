@@ -1,7 +1,11 @@
-import { jsonResponse, parsePositiveIntParam, roundMoney } from "./utils";
+import { jsonResponse, parsePositiveIntParam, roundMoney, verifyJWT } from "./utils";
 
 // Create an expense list
 export async function createExpenseList(request, env) {
+    const ver = await verifyJWT(request, env);
+    if(!ver.verified) return jsonResponse({ error: ver.error }, 401);
+    const tokenSubId = ver.userId;
+
     let body;
     try {
         body = await request.json();
@@ -198,5 +202,31 @@ export async function getExpenseAmounts(env, listId) {
         const causeMessage = err?.cause?.message || "";
         console.error("D1 get expense list summary failed:", `${message} ${causeMessage}`);
         return jsonResponse({ error: "Internal server error" }, 500);
+    }
+}
+
+// Delete an expense list with its items
+export async function deleteExpenseList(env, listId) {
+    const id = Number(listId);
+    if (!Number.isInteger(id) || id <= 0) {
+        return jsonResponse({ error: "Invalid list ID" }, 400);
+    }
+
+    try {
+        const results = await env.DB.batch([
+            env.DB.prepare("DELETE FROM expense_list_items WHERE list_id = ?1").bind(id),
+            env.DB.prepare("DELETE FROM expense_lists WHERE id = ?1").bind(id),
+        ]);
+
+        // results[1] corresponds to deleting from expense_lists
+        const parentChanges = results[1]?.meta?.changes ?? 0;
+        if (parentChanges === 0) {
+            return jsonResponse({ error: "Expense list not found" }, 404);
+        }
+
+        return jsonResponse({ deleted: true, id }, 200);
+    } catch (err) {
+        console.error("Failed to delete expense list:", err);
+        return jsonResponse({ error: "Failed to delete expense list" }, 500);
     }
 }

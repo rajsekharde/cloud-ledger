@@ -1,4 +1,4 @@
-import { state } from "./state.js";
+import { logout, state } from "./state.js";
 
 // create expense list
 newListForm.addEventListener("submit", async (e) => {
@@ -15,7 +15,8 @@ newListForm.addEventListener("submit", async (e) => {
         const response = await fetch("/expense-lists", {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem("accessToken")}`,
             },
             body: JSON.stringify({ user_id: user.id, title: title })
         });
@@ -26,6 +27,10 @@ newListForm.addEventListener("submit", async (e) => {
         // Check if the HTTP status is 200-299
         if (!response.ok) {
             const errMsg = `HTTP Status: ${response.status}, Error: ${data.error}`;
+
+            // logout if unauthorized
+            if(response.status === 401) logout();
+
             // showError(errMsg)
             throw new Error(errMsg);
         }
@@ -169,12 +174,16 @@ export async function displayList(e) {
     deleteBtn.className = "deleteListBtn";
     deleteBtn.textContent = "Delete List";
     deleteBtn.addEventListener("click", async () => {
+        const r1 = await fetch(`/expense-lists/${state.activeExpenseList.id}`, {
+            method: 'DELETE'
+        });
+        if(!r1.ok) {
+            console.error("Failed to delet list");
+            return;
+        };
+        
         container.replaceChildren();
         container.hidden = true;
-
-        // const r1 = await fetch(`/expense-lists/${state.activeExpenseList.id}`, {
-        //     method: 'DELETE'
-        // });
 
         const r2 = await fetch(`/expense-lists?user_id=${state.loggedInUser.id}`)
         const d2 = await r2.json();
@@ -183,9 +192,8 @@ export async function displayList(e) {
         state.activeExpenseList = null;
         state.activeExpenses = null;
 
-        window.scrollTo({ top: 0, behavior: "smooth" });
-
         displayExpenseLists();
+        window.scrollTo({ top: 0, behavior: "smooth" });
     })
 
     buttonDiv.append(closeBtn, deleteBtn);
