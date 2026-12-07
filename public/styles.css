@@ -357,13 +357,25 @@ body {
     flex-direction: column;
     width: 100%;
     margin: 10px 0px;
-    border-bottom: 1px solid gray;
+    border-bottom: 1px solid #cccccc;
 }
 
 #activeListContainer .expenseHeader {
     display: flex;
     flex-direction: row;
     gap: 20px;
+}
+
+#activeListContainer .expenseAmountsDiv {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+#activeListContainer .expenseAmount {
+    font-size: 16px;
+    font-weight: 600;
 }
 
 #activeListContainer .expenseDetail {

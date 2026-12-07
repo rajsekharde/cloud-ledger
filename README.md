@@ -107,4 +107,5 @@ expenses:
 
 ## Pending Tasks
 
+- Add payments to expense list
 - Ledgers

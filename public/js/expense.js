@@ -107,7 +107,10 @@ export function displayExpenseLists() {
         const updatedEl = document.createElement("p");
         updatedEl.textContent = `Updated: ${item.updated_at}`;
 
-        card.addEventListener("click", (e) => displayList(e));
+        card.addEventListener("click", async (e) => {
+            const listId = e.currentTarget.dataset.id;
+            displayList(listId);
+        });
 
         card.append(titleEl, createdEl, updatedEl);
         grid.appendChild(card);
@@ -116,12 +119,13 @@ export function displayExpenseLists() {
 
 
 // display expenses after clicking on a list card
-export async function displayList(e) {
+export async function displayList(list_id, refresh = false) {
+    const listId = String(list_id);
+
     const container = document.getElementById("activeListContainer");
 
-    const listId = e.currentTarget.dataset.id;
     // close list if it's already active
-    if (state.activeExpenseList && listId === String(state.activeExpenseList.id)) {
+    if (state.activeExpenseList && listId === String(state.activeExpenseList.id) && !refresh) {
         state.activeExpenseList = null;
         state.activeExpenses = [];
         container.replaceChildren();
@@ -218,6 +222,9 @@ export async function displayList(e) {
         const d2 = await r2.json();
 
         state.expenseLists = d2.expense_lists;
+        state.expenseListsById = new Map(
+            state.expenseLists.map((item) => [String(item.id), item])
+        );
         state.activeExpenseList = null;
         state.activeExpenses = null;
 
@@ -230,6 +237,36 @@ export async function displayList(e) {
     buttonDiv.append(closeBtn, deleteBtn);
 
     detailDiv.append(timeDiv, buttonDiv);
+
+
+    const amountHolder = document.createElement("div");
+    amountHolder.className = "expenseAmountsDiv";
+
+    const r1 = await fetch(`/expense-lists/${state.activeExpenseList.id}/amounts`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${localStorage.getItem("accessToken")}`
+        }
+    });
+    const d1 = await r1.json();
+
+    // total_expenses, total_payments, remaining_balance
+    const exp = document.createElement("p");
+    exp.className = "expenseAmount";
+    exp.id = "expenseAmount";
+    exp.textContent = `Expenses: Rs.${d1.total_expenses}`;
+
+    const pay = document.createElement("p");
+    pay.className = "expenseAmount";
+    pay.id = "paymentAmount";
+    pay.textContent = `Payments: Rs.${d1.total_payments}`;
+
+    const bal = document.createElement("p");
+    bal.className = "expenseAmount";
+    bal.id = "balanceAmount";
+    bal.textContent = `Balance: Rs.${d1.remaining_balance}`;
+
+    amountHolder.append(exp, pay, bal);
 
 
     // create expense form
@@ -272,9 +309,7 @@ export async function displayList(e) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem("accessToken")}`,
-                }
+                'Authorization': `Bearer ${localStorage.getItem("accessToken")}`
             },
             body: JSON.stringify({ list_id: Number(listId), title: title, amount: Number(amount) })
         });
@@ -298,7 +333,7 @@ export async function displayList(e) {
         const container = document.getElementById("expenseListContainer");
         container.replaceChildren();
 
-        displayExpenses(container);
+        displayList(listId, true);
 
         showToast("Expense added", "success");
         form.reset();
@@ -311,7 +346,7 @@ export async function displayList(e) {
 
     displayExpenses(listContainer);
 
-    container.append(title, detailDiv, form, listContainer);
+    container.append(title, detailDiv, amountHolder, form, listContainer);
 
     // scroll to the active list section
     container.scrollIntoView({
@@ -370,12 +405,22 @@ async function displayExpenses(listContainer) {
             const expenses = data.expense_list_items;
             state.activeExpenses = expenses;
 
-            displayExpenses(listContainer);
+            // update amounts
+            const r1 = await fetch(`/expense-lists/${state.activeExpenseList.id}/amounts`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem("accessToken")}`
+                }
+            });
+            const d1 = await r1.json();
+            
+            displayList(listId, true);
         });
 
         const holder1 = document.createElement("div");
         holder1.className = "expenseHeader";
         holder1.append(title, delBtn);
+
 
         const holder2 = document.createElement("div");
         holder2.className = "expenseDetail";
