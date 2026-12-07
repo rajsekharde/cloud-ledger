@@ -101,7 +101,7 @@ expenses:
     - response body: {expense_list_id, title, total_expenses, total_payments, remaining_balance}
 - delete an expense list: DELETE /expense-lists/:id
     - response body: {deleted: true, id}
-- delete an expense list item: DELETE /expense-list-items/:id
+- delete an expense list item: DELETE /expenses/:id
     - response body: {deleted: true, item: {id, list_id, amount, type, created_at}}
 
 

@@ -360,6 +360,12 @@ body {
     border-bottom: 1px solid gray;
 }
 
+#activeListContainer .expenseHeader {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+}
+
 #activeListContainer .expenseDetail {
     display: flex;
     flex-direction: row;

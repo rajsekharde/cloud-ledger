@@ -46,8 +46,8 @@ export default {
 			return jsonResponse({ error: "Method not allowed" }, 405);
 		}
 
-		// Dynamic route: DELETE /expense-list-items/:id
-		const expenseByIdMatch = url.pathname.match(/^\/expense-list-items\/([^/]+)$/);
+		// Dynamic route: DELETE /expenses/:id
+		const expenseByIdMatch = url.pathname.match(/^\/expenses\/([^/]+)$/);
 		if (expenseByIdMatch) {
 			const itemId = parsePositiveId(expenseByIdMatch[1]);
 			if (!itemId) {
